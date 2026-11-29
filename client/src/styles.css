@@ -247,6 +247,25 @@ input {
   margin-top: 0;
 }
 
+.intro-card .chapter {
+  color: var(--muted);
+}
+.intro-stage {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--panel-2);
+  margin: 10px 0 0;
+}
+.intro-story {
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 0.98rem;
+}
+.intro-nav {
+  margin-top: 10px;
+}
+
 .recap-sheet {
   width: min(560px, 100%);
 }

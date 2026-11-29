@@ -470,6 +470,7 @@ export class Team {
       title: this.story.title,
       goal: this.story.goal,
       intro: this.story.intro,
+      introImages: this.story.introImages,
       you: {
         id: me.id,
         name: me.name,
@@ -494,6 +495,7 @@ export class Team {
       node: node && {
         title: node.title,
         scene: node.scene,
+        cutsceneImages: node.cutsceneImages,
         options: this.order.map((oid) => {
           const o = node.options.find((x) => x.id === oid)!;
           return { id: o.id, label: o.label, votes: votes.get(o.id) ?? 0, mine: this.suggestions.get(pid) === o.id };

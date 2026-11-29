@@ -58,6 +58,8 @@ export interface StoryNode {
   chapter: number;
   band: Band;
   scene: string;
+  /** optional portrait backgrounds for 5-frame cut-scenes */
+  cutsceneImages?: string[];
   options: StoryOption[];
   /** each hint has one or more pre-generated phrasings; the server picks one per team */
   hints: Record<HintRoleKey, string[]>;
@@ -75,6 +77,8 @@ export interface Story {
   title: string;
   goal: string;
   intro: string;
+  /** optional portrait backgrounds for 5-frame intro cut-scene */
+  introImages?: string[];
   chapters: string[];
   start: string;
   nodes: Record<string, StoryNode>;

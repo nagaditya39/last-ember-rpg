@@ -55,21 +55,43 @@ const ROLE_BLURB: Record<Role, string> = {
 };
 
 const CUTSCENE_BEATS = [
-  'The team clocks what is happening.',
-  'A signal appears that changes the mood.',
-  'The pressure rises and trade-offs become clear.',
-  'Every role sees a different risk in play.',
-  'Now the CEO must choose the next move.',
+  { stage: 'Stage 1 · Setup', caption: 'The team sees the immediate situation.' },
+  { stage: 'Stage 2 · Signal', caption: 'A new signal shifts the mood.' },
+  { stage: 'Stage 3 · Pressure', caption: 'Constraints and trade-offs come into focus.' },
+  { stage: 'Stage 4 · Stakes', caption: 'Risks stack up across roles.' },
+  { stage: 'Stage 5 · Decision', caption: 'The CEO now has to choose.' },
+];
+
+const INTRO_BEATS = [
+  { stage: 'Stage 1 · Context', caption: 'Where you are and why this matters now.' },
+  { stage: 'Stage 2 · Problem', caption: 'What is not working today.' },
+  { stage: 'Stage 3 · Opportunity', caption: 'What your team can change.' },
+  { stage: 'Stage 4 · Tension', caption: 'What makes this hard under pressure.' },
+  { stage: 'Stage 5 · Mission', caption: 'The objective before decisions begin.' },
 ];
 
 function escSvg(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-function makeFrameImage(title: string, scene: string, frame: number): string {
+function splitScene(scene: string): string[] {
+  const parts = scene.match(/[^.!?]+[.!?]?/g)?.map((s) => s.trim()).filter(Boolean) ?? [];
+  return parts.length ? parts : [scene.trim()];
+}
+
+function stageSceneText(parts: string[], frame: number, total: number): string {
+  const end = Math.max(1, Math.ceil(((frame + 1) / total) * parts.length));
+  return parts.slice(0, end).join(' ').trim();
+}
+
+function imageForFrame(images: string[] | undefined, frame: number): string | undefined {
+  const src = images?.[frame]?.trim();
+  return src ? src : undefined;
+}
+
+function makeFrameImage(title: string, stage: string, body: string, frame: number): string {
   const hue = 28 + frame * 14;
-  const sub = scene.split('.').slice(0, 2).join('.').trim();
-  const short = (sub || scene).slice(0, 180);
+  const short = body.slice(0, 260);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 960" preserveAspectRatio="xMidYMid slice">
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
@@ -80,7 +102,7 @@ function makeFrameImage(title: string, scene: string, frame: number): string {
   <rect width="720" height="960" fill="url(#g)"/>
   <rect x="40" y="48" width="640" height="864" rx="28" fill="rgba(20,12,4,0.26)" stroke="rgba(255,250,240,0.45)"/>
   <text x="72" y="132" fill="#fffaf0" font-family="Georgia, serif" font-size="34" font-weight="700">${escSvg(title)}</text>
-  <text x="72" y="182" fill="#f9e9cf" font-family="Georgia, serif" font-size="26">Frame ${frame + 1} of 5</text>
+  <text x="72" y="182" fill="#f9e9cf" font-family="Georgia, serif" font-size="26">${escSvg(stage)}</text>
   <foreignObject x="72" y="232" width="576" height="580">
     <div xmlns="http://www.w3.org/1999/xhtml" style="color:#fffaf0;font: 28px/1.42 Georgia, serif;">${escSvg(short)}</div>
   </foreignObject>
@@ -88,11 +110,22 @@ function makeFrameImage(title: string, scene: string, frame: number): string {
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
-function cutsceneFrames(title: string, scene: string) {
-  return CUTSCENE_BEATS.map((caption, i) => ({
-    src: makeFrameImage(title, scene, i),
+function cutsceneFrames(title: string, scene: string, images?: string[]) {
+  const parts = splitScene(scene);
+  return CUTSCENE_BEATS.map((beat, i) => ({
+    src: imageForFrame(images, i) ?? makeFrameImage(title, beat.stage, stageSceneText(parts, i, CUTSCENE_BEATS.length), i),
     alt: `${title} cut-scene frame ${i + 1}`,
-    caption,
+    caption: beat.caption,
+  }));
+}
+
+function introFrames(title: string, intro: string, goal: string, images?: string[]) {
+  const parts = splitScene(`${intro} Goal: ${goal}`);
+  return INTRO_BEATS.map((beat, i) => ({
+    src: imageForFrame(images, i) ?? makeFrameImage(title, beat.stage, stageSceneText(parts, i, INTRO_BEATS.length), i),
+    alt: `${title} intro frame ${i + 1}`,
+    caption: beat.caption,
+    text: stageSceneText(parts, i, INTRO_BEATS.length),
   }));
 }
 
@@ -428,18 +461,40 @@ function Timer({ remaining, total }: { remaining: number; total: number }) {
 
 function Intro({ view, net, remaining }: { view: View; net: Net; remaining: number }) {
   const canSkip = view.you.isCaptain || view.you.isLeader;
+  const [frame, setFrame] = useState(0);
+  useEffect(() => setFrame(0), [view.title, view.intro, view.goal]);
+  const frames = useMemo(() => introFrames(view.title, view.intro, view.goal, view.introImages), [view.title, view.intro, view.goal, view.introImages]);
+  const canBack = frame > 0;
+  const canNext = frame < frames.length - 1;
   return (
-    <div className="card">
+    <div className="card intro-card">
+      <div className="meta">
+        <span className="chapter">Introduction</span>
+        <Timer remaining={remaining} total={view.phaseSeconds} />
+      </div>
       <h2>{view.title}</h2>
-      <p className="story">{view.intro}</p>
-      <div className="goal"><b>Your goal.</b> {view.goal}</div>
-      <RoleCard role={view.you.role} />
-      <Timer remaining={remaining} total={view.phaseSeconds} />
-      {canSkip && (
-        <button className="primary" onClick={() => net.emit('skip')}>
-          Begin the programme
+      <div className="intro-stage">
+        <img src={frames[frame].src} alt={frames[frame].alt} className="cutscene-img" />
+        <div className="cutscene-caption">{frames[frame].caption}</div>
+        <p className="story intro-story">{frames[frame].text}</p>
+      </div>
+      <div className="cutscene-nav intro-nav">
+        <button className="ghost" disabled={!canBack} onClick={() => setFrame((f) => Math.max(0, f - 1))} aria-label="Previous intro stage">
+          ←
         </button>
-      )}
+        <b>{frame + 1} / {frames.length}</b>
+        {canNext ? (
+          <button className="ghost" onClick={() => setFrame((f) => Math.min(frames.length - 1, f + 1))} aria-label="Next intro stage">
+            →
+          </button>
+        ) : (
+          <button className="primary cutscene-start" onClick={() => net.emit('skip')} disabled={!canSkip}>
+            {canSkip ? 'Begin the programme' : 'Waiting for leader…'}
+          </button>
+        )}
+      </div>
+      <RoleCard role={view.you.role} />
+      {!canSkip && <p className="fine">The leader or CEO can start once everyone has read this.</p>}
     </div>
   );
 }
@@ -465,7 +520,7 @@ function Decision({ view, net, remaining }: { view: View; net: Net; remaining: n
   if (!node) return null;
   const captain = view.you.isCaptain;
   const maxVotes = Math.max(0, ...node.options.map((o) => o.votes));
-  const frames = useMemo(() => cutsceneFrames(node.title, node.scene), [node.title, node.scene]);
+  const frames = useMemo(() => cutsceneFrames(node.title, node.scene, node.cutsceneImages), [node.title, node.scene, node.cutsceneImages]);
   const canBack = frame > 0;
   const canNext = frame < frames.length - 1;
   return (
