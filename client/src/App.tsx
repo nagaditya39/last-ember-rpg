@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChatMsg, View } from '../../shared/team';
 import { HINT_TITLE, ROLE_ICON, ROLE_LABEL } from '../../shared/types';
 import type { HintRoleKey, Role } from '../../shared/types';
@@ -53,6 +53,48 @@ const ROLE_BLURB: Record<Role, string> = {
   scholar: 'You know the quality records, rules and past lessons. Publish your clue to the team, and weigh the others\' clues.',
   empath: 'You know what customers and colleagues truly want and fear. Publish your clue to the team, and weigh the others\' clues.',
 };
+
+const CUTSCENE_BEATS = [
+  'The team clocks what is happening.',
+  'A signal appears that changes the mood.',
+  'The pressure rises and trade-offs become clear.',
+  'Every role sees a different risk in play.',
+  'Now the CEO must choose the next move.',
+];
+
+function escSvg(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function makeFrameImage(title: string, scene: string, frame: number): string {
+  const hue = 28 + frame * 14;
+  const sub = scene.split('.').slice(0, 2).join('.').trim();
+  const short = (sub || scene).slice(0, 180);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 960" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="hsl(${hue} 70% 38%)"/>
+      <stop offset="100%" stop-color="hsl(${hue + 24} 65% 18%)"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="960" fill="url(#g)"/>
+  <rect x="40" y="48" width="640" height="864" rx="28" fill="rgba(20,12,4,0.26)" stroke="rgba(255,250,240,0.45)"/>
+  <text x="72" y="132" fill="#fffaf0" font-family="Georgia, serif" font-size="34" font-weight="700">${escSvg(title)}</text>
+  <text x="72" y="182" fill="#f9e9cf" font-family="Georgia, serif" font-size="26">Frame ${frame + 1} of 5</text>
+  <foreignObject x="72" y="232" width="576" height="580">
+    <div xmlns="http://www.w3.org/1999/xhtml" style="color:#fffaf0;font: 28px/1.42 Georgia, serif;">${escSvg(short)}</div>
+  </foreignObject>
+</svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+function cutsceneFrames(title: string, scene: string) {
+  return CUTSCENE_BEATS.map((caption, i) => ({
+    src: makeFrameImage(title, scene, i),
+    alt: `${title} cut-scene frame ${i + 1}`,
+    caption,
+  }));
+}
 
 export default function App() {
   const [net, setNet] = useState<Net | null>(null);
@@ -134,7 +176,7 @@ export default function App() {
         <section className="stage" aria-label="Game">
           {view.phase === 'lobby' && <Lobby view={view} net={net} />}
           {view.phase === 'intro' && <Intro view={view} net={net} remaining={remaining} />}
-          {view.phase === 'decision' && <Decision view={view} net={net} remaining={remaining} />}
+          {view.phase === 'decision' && <Decision key={`d-${view.slot}-${view.node?.title ?? ''}`} view={view} net={net} remaining={remaining} />}
           {view.phase === 'ending' && <Ending view={view} onAgain={leave} />}
         </section>
         <FeedPanel view={view} chat={chat} net={net} active={tab === 'chat'} />
@@ -404,67 +446,132 @@ function Intro({ view, net, remaining }: { view: View; net: Net; remaining: numb
 
 function Decision({ view, net, remaining }: { view: View; net: Net; remaining: number }) {
   const [pending, setPending] = useState('');
-  useEffect(() => setPending(''), [view.slot, view.node?.title]);
+  const [cutsceneOpen, setCutsceneOpen] = useState(true);
+  const [frame, setFrame] = useState(0);
+  const [recapOpen, setRecapOpen] = useState(false);
+  useEffect(() => {
+    setPending('');
+    setCutsceneOpen(true);
+    setFrame(0);
+    setRecapOpen(false);
+  }, [view.slot, view.node?.title]);
+  useEffect(() => {
+    if (remaining <= 0) {
+      setCutsceneOpen(false);
+      setRecapOpen(false);
+    }
+  }, [remaining]);
   const node = view.node;
   if (!node) return null;
   const captain = view.you.isCaptain;
   const maxVotes = Math.max(0, ...node.options.map((o) => o.votes));
+  const frames = useMemo(() => cutsceneFrames(node.title, node.scene), [node.title, node.scene]);
+  const canBack = frame > 0;
+  const canNext = frame < frames.length - 1;
   return (
-    <div className="card">
-      <div className="meta">
-        <span className="chapter">{view.chapter}</span>
-        <Timer remaining={remaining} total={view.phaseSeconds} />
-      </div>
-      <h2>{node.title}</h2>
-      {view.aftermath && <p className="aftermath">{view.aftermath}</p>}
-      <p className="story">{node.scene}</p>
-
-      {view.hints.length > 0 && (
-        <div className="hints">
-          {view.hints.map((h) => (
-            <div key={h.from} className={`hint ${h.from}`}>
-              <span className="hlabel">
-                <span aria-hidden>{ROLE_ICON[h.from as HintRoleKey]}</span> {HINT_TITLE[h.from as HintRoleKey]}
-                <em>only you can see this until you publish it</em>
-              </span>
-              <p>{h.text}</p>
-              <button className="ghost pub" disabled={h.published} onClick={() => net.emit('publish', { role: h.from })}>
-                {h.published ? 'Published to your team ✓' : 'Publish to team'}
+    <>
+      {cutsceneOpen && (
+        <div className="cutscene" role="dialog" aria-modal="true" aria-label="Scene cut-scene">
+          <div className="cutscene-shell">
+            <div className="cutscene-stage">
+              <img src={frames[frame].src} alt={frames[frame].alt} className="cutscene-img" />
+              <div className="cutscene-caption">{frames[frame].caption}</div>
+            </div>
+            <div className="cutscene-nav">
+              <button className="ghost" disabled={!canBack} onClick={() => setFrame((f) => Math.max(0, f - 1))} aria-label="Previous cut-scene image">
+                ←
+              </button>
+              <b>{frame + 1} / {frames.length}</b>
+              {canNext ? (
+                <button className="ghost" onClick={() => setFrame((f) => Math.min(frames.length - 1, f + 1))} aria-label="Next cut-scene image">
+                  →
+                </button>
+              ) : (
+                <button className="primary cutscene-start" disabled={remaining <= 0} onClick={() => setCutsceneOpen(false)}>
+                  {remaining <= 0 ? 'Waiting for next scene…' : 'Continue'}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+      {recapOpen && (
+        <div className="scrim" onClick={() => setRecapOpen(false)}>
+          <div className="sheet recap-sheet" role="dialog" aria-modal="true" aria-label="Scene recap" onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-head">
+              <h2>Scene recap</h2>
+              <button className="ghost" onClick={() => setRecapOpen(false)} aria-label="Close recap">
+                Close
               </button>
             </div>
-          ))}
+            <div className="sheet-body recap-body">
+              <img src={frames[0].src} alt={`${node.title} recap image`} className="recap-img" />
+              <p>{node.scene}</p>
+              <p className="fine"><b>Current scenario.</b> {node.title}</p>
+            </div>
+          </div>
         </div>
       )}
-      {captain && view.hints.length === 0 && <p className="fine">You are the CEO: ask your leads to publish their clues, then decide.</p>}
-
-      <h3>{captain ? 'Choose your next move' : 'Recommend a move to the CEO'}</h3>
-      <ul className="options">
-        {node.options.map((o) => {
-          const selected = captain ? pending === o.id : o.mine;
-          return (
-            <li key={o.id}>
-              <button
-                className={`opt ${selected ? 'sel' : ''} ${o.votes > 0 && o.votes === maxVotes ? 'top' : ''}`}
-                aria-pressed={selected}
-                onClick={() => (captain ? setPending(o.id) : net.emit('suggest', { optionId: o.id }))}
-              >
-                <span className="otext">{o.label}</span>
-                {o.votes > 0 && <span className="votes">{o.votes} {o.votes === 1 ? 'suggestion' : 'suggestions'}</span>}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      {captain ? (
-        <div className="actionbar">
-          <button className="primary" disabled={!pending} onClick={() => net.emit('choose', { optionId: pending })}>
-            Commit the team to this move
+      <div className="card">
+        <div className="meta">
+          <span className="chapter">{view.chapter}</span>
+          <Timer remaining={remaining} total={view.phaseSeconds} />
+        </div>
+        <h2>{node.title}</h2>
+        {view.aftermath && <p className="aftermath">{view.aftermath}</p>}
+        {!cutsceneOpen && (
+          <button className="recap-banner" onClick={() => setRecapOpen(true)}>
+            Tap for scene recap
           </button>
-        </div>
-      ) : (
-        <p className="fine">The CEO decides. If time runs out, the most-suggested option is taken.</p>
-      )}
-    </div>
+        )}
+
+        {view.hints.length > 0 && (
+          <div className="hints">
+            {view.hints.map((h) => (
+              <div key={h.from} className={`hint ${h.from}`}>
+                <span className="hlabel">
+                  <span aria-hidden>{ROLE_ICON[h.from as HintRoleKey]}</span> {HINT_TITLE[h.from as HintRoleKey]}
+                  <em>only you can see this until you publish it</em>
+                </span>
+                <p>{h.text}</p>
+                <button className="ghost pub" disabled={h.published} onClick={() => net.emit('publish', { role: h.from })}>
+                  {h.published ? 'Published to your team ✓' : 'Publish to team'}
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        {captain && view.hints.length === 0 && <p className="fine">You are the CEO: ask your leads to publish their clues, then decide.</p>}
+
+        <h3>{captain ? 'Choose your next move' : 'Recommend a move to the CEO'}</h3>
+        <ul className="options">
+          {node.options.map((o) => {
+            const selected = captain ? pending === o.id : o.mine;
+            return (
+              <li key={o.id}>
+                <button
+                  className={`opt ${selected ? 'sel' : ''} ${o.votes > 0 && o.votes === maxVotes ? 'top' : ''}`}
+                  aria-pressed={selected}
+                  onClick={() => (captain ? setPending(o.id) : net.emit('suggest', { optionId: o.id }))}
+                >
+                  <span className="otext">{o.label}</span>
+                  {o.votes > 0 && <span className="votes">{o.votes} {o.votes === 1 ? 'suggestion' : 'suggestions'}</span>}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        {captain ? (
+          <div className="actionbar">
+            <button className="primary" disabled={!pending} onClick={() => net.emit('choose', { optionId: pending })}>
+              Commit the team to this move
+            </button>
+          </div>
+        ) : (
+          <p className="fine">The CEO decides. If time runs out, the most-suggested option is taken.</p>
+        )}
+      </div>
+    </>
   );
 }
 

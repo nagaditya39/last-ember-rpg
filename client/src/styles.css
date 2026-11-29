@@ -184,6 +184,84 @@ input {
 .msg.clue .body b { display: block; font-style: normal; font-size: 0.85rem; margin-bottom: 2px; }
 .pub { margin-top: 8px; width: 100%; }
 
+.recap-banner {
+  width: 100%;
+  margin: 10px 0 4px;
+  border: 1px solid var(--gold);
+  background: color-mix(in srgb, var(--panel-2) 80%, var(--gold) 20%);
+  font-weight: 700;
+}
+
+.cutscene {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: rgba(15, 10, 6, 0.88);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: max(14px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+}
+.cutscene-shell {
+  width: min(460px, 100%);
+  max-height: 100%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.cutscene-stage {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.cutscene-img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-bottom: 1px solid var(--line);
+}
+.cutscene-caption {
+  padding: 12px 14px;
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--line);
+  font-weight: 700;
+}
+.cutscene-nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+}
+.cutscene-nav b {
+  font-variant-numeric: tabular-nums;
+}
+.cutscene-nav button {
+  width: 100%;
+}
+.cutscene-start {
+  margin-top: 0;
+}
+
+.recap-sheet {
+  width: min(560px, 100%);
+}
+.recap-body {
+  display: grid;
+  gap: 12px;
+}
+.recap-img {
+  width: 100%;
+  max-height: 52dvh;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
 /* ---- help sheet ---- */
 .help-btn { padding: 6px 12px; }
 .helplink { margin-top: 14px; width: 100%; border-color: transparent; color: var(--muted); text-decoration: underline; }
@@ -245,6 +323,11 @@ button { min-height: 44px; touch-action: manipulation; }
   .pgrid button { min-height: 44px; padding: 6px 8px; }
   .chat-head, .log { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   .msg { max-width: 88%; }
+  .cutscene { padding: 0; }
+  .cutscene-shell { width: 100%; min-height: 100dvh; border-radius: 0; border: 0; }
+  .cutscene-img { aspect-ratio: 3 / 4; max-height: calc(100dvh - 140px); }
+  .cutscene-caption { font-size: 0.96rem; }
+  .cutscene-nav { padding: 10px max(12px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
   .tabbar {
     display: grid; grid-template-columns: 1fr 1fr; background: var(--panel); border-top: 1px solid var(--line);
     padding-bottom: env(safe-area-inset-bottom, 0px);
