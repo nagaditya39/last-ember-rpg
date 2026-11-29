@@ -6,12 +6,12 @@
       "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\U6673713\\.copilot\\plans\\plan-improve-mobile-accessibility-and-simplify-copy.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}|MarkdownSecurePreview"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\U6673713\\Desktop\\shineOn2\\last-ember-rpg\\shared\\story.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:shared\\story.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\U6673713\\Desktop\\shineOn2\\last-ember-rpg\\shared\\team.ts||{0F2454B1-A556-402D-A7D0-1FDE7F99DEE0}",
       "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:shared\\team.ts||{0F2454B1-A556-402D-A7D0-1FDE7F99DEE0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\U6673713\\Desktop\\shineOn2\\last-ember-rpg\\shared\\story.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:shared\\story.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\U6673713\\Desktop\\shineOn2\\last-ember-rpg\\client\\src\\App.tsx||{0F2454B1-A556-402D-A7D0-1FDE7F99DEE0}",
@@ -88,12 +88,12 @@
               "ToolTip": "C:\\Users\\U6673713\\.copilot\\plans\\plan-improve-mobile-accessibility-and-simplify-copy.md [Preview]",
               "RelativeToolTip": "..\\..\\..\\.copilot\\plans\\plan-improve-mobile-accessibility-and-simplify-copy.md [Preview]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
-              "WhenOpened": "2026-11-29T18:18:14.355Z",
+              "WhenOpened": "2026-11-29T18:29:54.867Z",
               "EditorCaption": " [Preview]"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 1,
               "Title": "team.ts",
               "DocumentMoniker": "C:\\Users\\U6673713\\Desktop\\shineOn2\\last-ember-rpg\\shared\\team.ts",
               "RelativeDocumentMoniker": "shared\\team.ts",
@@ -106,7 +106,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 2,
               "Title": "story.json",
               "DocumentMoniker": "C:\\Users\\U6673713\\Desktop\\shineOn2\\last-ember-rpg\\shared\\story.json",
               "RelativeDocumentMoniker": "shared\\story.json",
@@ -114,8 +114,7 @@
               "RelativeToolTip": "shared\\story.json",
               "ViewState": "AgIAABYAAAAAAAAAAADwvwAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-11-29T18:14:52.703Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-11-29T18:14:52.703Z"
             },
             {
               "$type": "Document",
@@ -127,8 +126,7 @@
               "RelativeToolTip": "shared\\presets.ts",
               "ViewState": "AgIAAAIAAAAAAAAAAAAowAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003213|",
-              "WhenOpened": "2026-11-29T18:14:19.665Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-11-29T18:14:19.665Z"
             },
             {
               "$type": "Document",
@@ -140,8 +138,7 @@
               "RelativeToolTip": "client\\src\\faq.ts",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003213|",
-              "WhenOpened": "2026-11-29T18:14:10.598Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-11-29T18:14:10.598Z"
             },
             {
               "$type": "Document",
@@ -151,7 +148,7 @@
               "RelativeDocumentMoniker": "client\\src\\App.tsx",
               "ToolTip": "C:\\Users\\U6673713\\Desktop\\shineOn2\\last-ember-rpg\\client\\src\\App.tsx",
               "RelativeToolTip": "client\\src\\App.tsx",
-              "ViewState": "AgIAANwBAAAAAAAAAAAwwAAAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAFoAAAAAAAAAAABQwAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003213|",
               "WhenOpened": "2026-11-29T18:13:36.032Z",
               "EditorCaption": ""
@@ -166,8 +163,7 @@
               "RelativeToolTip": "client\\src\\styles.css",
               "ViewState": "AgIAACYAAAAAAAAAAAAQwAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
-              "WhenOpened": "2026-11-29T18:12:49.045Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-11-29T18:12:49.045Z"
             }
           ]
         },

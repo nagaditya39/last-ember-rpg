@@ -89,9 +89,8 @@ function imageForFrame(images: string[] | undefined, frame: number): string | un
   return src ? src : undefined;
 }
 
-function makeFrameImage(title: string, stage: string, body: string, frame: number): string {
+function makeFrameImage(title: string, stage: string, frame: number): string {
   const hue = 28 + frame * 14;
-  const short = body.slice(0, 260);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 960" preserveAspectRatio="xMidYMid slice">
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
@@ -103,9 +102,6 @@ function makeFrameImage(title: string, stage: string, body: string, frame: numbe
   <rect x="40" y="48" width="640" height="864" rx="28" fill="rgba(20,12,4,0.26)" stroke="rgba(255,250,240,0.45)"/>
   <text x="72" y="132" fill="#fffaf0" font-family="Georgia, serif" font-size="34" font-weight="700">${escSvg(title)}</text>
   <text x="72" y="182" fill="#f9e9cf" font-family="Georgia, serif" font-size="26">${escSvg(stage)}</text>
-  <foreignObject x="72" y="232" width="576" height="580">
-    <div xmlns="http://www.w3.org/1999/xhtml" style="color:#fffaf0;font: 28px/1.42 Georgia, serif;">${escSvg(short)}</div>
-  </foreignObject>
 </svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
@@ -113,7 +109,7 @@ function makeFrameImage(title: string, stage: string, body: string, frame: numbe
 function cutsceneFrames(title: string, scene: string, images?: string[]) {
   const parts = splitScene(scene);
   return CUTSCENE_BEATS.map((beat, i) => ({
-    src: imageForFrame(images, i) ?? makeFrameImage(title, beat.stage, stageSceneText(parts, i, CUTSCENE_BEATS.length), i),
+    src: imageForFrame(images, i) ?? makeFrameImage(title, beat.stage, i),
     alt: `${title} cut-scene frame ${i + 1}`,
     caption: beat.caption,
   }));
@@ -122,7 +118,7 @@ function cutsceneFrames(title: string, scene: string, images?: string[]) {
 function introFrames(title: string, intro: string, goal: string, images?: string[]) {
   const parts = splitScene(`${intro} Goal: ${goal}`);
   return INTRO_BEATS.map((beat, i) => ({
-    src: imageForFrame(images, i) ?? makeFrameImage(title, beat.stage, stageSceneText(parts, i, INTRO_BEATS.length), i),
+    src: imageForFrame(images, i) ?? makeFrameImage(title, beat.stage, i),
     alt: `${title} intro frame ${i + 1}`,
     caption: beat.caption,
     text: stageSceneText(parts, i, INTRO_BEATS.length),
@@ -462,40 +458,56 @@ function Timer({ remaining, total }: { remaining: number; total: number }) {
 function Intro({ view, net, remaining }: { view: View; net: Net; remaining: number }) {
   const canSkip = view.you.isCaptain || view.you.isLeader;
   const [frame, setFrame] = useState(0);
-  useEffect(() => setFrame(0), [view.title, view.intro, view.goal]);
+  const [cutsceneOpen, setCutsceneOpen] = useState(true);
+  useEffect(() => {
+    setFrame(0);
+    setCutsceneOpen(true);
+  }, [view.title, view.intro, view.goal]);
+  useEffect(() => {
+    if (remaining <= 0) setCutsceneOpen(false);
+  }, [remaining]);
   const frames = useMemo(() => introFrames(view.title, view.intro, view.goal, view.introImages), [view.title, view.intro, view.goal, view.introImages]);
   const canBack = frame > 0;
   const canNext = frame < frames.length - 1;
   return (
-    <div className="card intro-card">
-      <div className="meta">
-        <span className="chapter">Introduction</span>
-        <Timer remaining={remaining} total={view.phaseSeconds} />
+    <>
+      {cutsceneOpen && (
+        <div className="cutscene" role="dialog" aria-modal="true" aria-label="Introduction cut-scene">
+          <div className="cutscene-shell">
+            <div className="cutscene-stage">
+              <img src={frames[frame].src} alt={frames[frame].alt} className="cutscene-img" />
+              <div className="cutscene-caption">{frames[frame].caption}</div>
+              <p className="story intro-story">{frames[frame].text}</p>
+            </div>
+            <div className="cutscene-nav">
+              <button className="ghost" disabled={!canBack} onClick={() => setFrame((f) => Math.max(0, f - 1))} aria-label="Previous intro stage">
+                ←
+              </button>
+              <b>{frame + 1} / {frames.length}</b>
+              {canNext ? (
+                <button className="ghost" onClick={() => setFrame((f) => Math.min(frames.length - 1, f + 1))} aria-label="Next intro stage">
+                  →
+                </button>
+              ) : (
+                <button className="primary cutscene-start" onClick={() => net.emit('skip')} disabled={!canSkip}>
+                  {canSkip ? 'Begin the game' : 'Waiting for leader…'}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+      <div className="card intro-card">
+        <div className="meta">
+          <span className="chapter">Introduction</span>
+          <Timer remaining={remaining} total={view.phaseSeconds} />
+        </div>
+        <h2>{view.title}</h2>
+        {!cutsceneOpen && <p className="story intro-story">{frames[frame].text}</p>}
+        <RoleCard role={view.you.role} />
+        {!canSkip && <p className="fine">The leader or CEO can start once everyone is ready.</p>}
       </div>
-      <h2>{view.title}</h2>
-      <div className="intro-stage">
-        <img src={frames[frame].src} alt={frames[frame].alt} className="cutscene-img" />
-        <div className="cutscene-caption">{frames[frame].caption}</div>
-        <p className="story intro-story">{frames[frame].text}</p>
-      </div>
-      <div className="cutscene-nav intro-nav">
-        <button className="ghost" disabled={!canBack} onClick={() => setFrame((f) => Math.max(0, f - 1))} aria-label="Previous intro stage">
-          ←
-        </button>
-        <b>{frame + 1} / {frames.length}</b>
-        {canNext ? (
-          <button className="ghost" onClick={() => setFrame((f) => Math.min(frames.length - 1, f + 1))} aria-label="Next intro stage">
-            →
-          </button>
-        ) : (
-          <button className="primary cutscene-start" onClick={() => net.emit('skip')} disabled={!canSkip}>
-            {canSkip ? 'Begin the game' : 'Waiting for leader…'}
-          </button>
-        )}
-      </div>
-      <RoleCard role={view.you.role} />
-      {!canSkip && <p className="fine">The leader or CEO can start once everyone is ready.</p>}
-    </div>
+    </>
   );
 }
 
