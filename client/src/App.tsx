@@ -503,7 +503,11 @@ function Intro({ view, net, remaining }: { view: View; net: Net; remaining: numb
           <Timer remaining={remaining} total={view.phaseSeconds} />
         </div>
         <h2>{view.title}</h2>
-        {!cutsceneOpen && <p className="story intro-story">{frames[frame].text}</p>}
+        {!cutsceneOpen && (
+          <div className="intro-stage">
+            <p className="story intro-story">{frames[frame].text}</p>
+          </div>
+        )}
         <RoleCard role={view.you.role} />
         {!canSkip && <p className="fine">The leader or CEO can start once everyone is ready.</p>}
       </div>
@@ -587,9 +591,14 @@ function Decision({ view, net, remaining }: { view: View; net: Net; remaining: n
         <h2>{node.title}</h2>
         {view.aftermath && <p className="aftermath">{view.aftermath}</p>}
         {!cutsceneOpen && (
-          <button className="recap-banner" onClick={() => setRecapOpen(true)}>
-            Open scene recap
-          </button>
+          <>
+            <button className="recap-banner" onClick={() => setRecapOpen(true)}>
+              Open scene recap
+            </button>
+            <div className="intro-stage">
+              <p className="story intro-story">{node.scene}</p>
+            </div>
+          </>
         )}
 
         {view.hints.length > 0 && (
