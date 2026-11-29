@@ -1,6 +1,6 @@
 // Public help text. Nothing here is secret, so it is safe to ship in the browser bundle.
 // Edit HELP_CONTACT to tell players where to reach a human on the day.
-export const HELP_CONTACT = 'Message the event organisers in the event channel and tell them your team code.';
+export const HELP_CONTACT = 'Message the event organizers in the event channel and share your team code.';
 
 export interface FaqItem {
   q: string;
@@ -17,23 +17,23 @@ export const FAQ: FaqGroup[] = [
     items: [
       {
         q: 'What is this game?',
-        a: 'A 20-minute team exercise. Your team takes a project through ten decisions. One of you is the CEO and makes each decision. The other four are leads (Product Lead, CTO, Quality Lead and Customer Lead) who each see a private clue. You decide together, but only the CEO taps the final choice.',
+        a: 'This is a 20-minute team simulation. Your team makes up to ten choices. One player is the CEO and makes the final choice each round. The other four are leads (Product, CTO, Quality, Customer) who each see a private clue.',
       },
       {
         q: 'How do I join my team?',
-        a: 'Type your name. If a teammate already created the team, enter their 4-letter code and tap Join team. If nobody has, tap Create a new team and send the code to your teammates. A team has up to 5 people.',
+        a: 'Enter your name. If your teammate already made a team, enter their 4-letter code and tap Join team. If no team exists yet, tap Create a new team and share the code. A team can have up to 5 people.',
       },
       {
         q: 'We are in different places. Can we still play?',
-        a: 'Yes. The whole game runs on phones, so you can be anywhere. Everyone must be in the game at the same time, because it runs live for about 20 minutes. There is no typing in the game. The Team tab has a few quick messages, such as "Meet in 5 min" to agree when to start. To actually discuss, open a call with your team in your usual calling app and keep the game open next to it.',
+        a: 'Yes. The game works on phones, so you can join from anywhere. Everyone should be online at the same time because the game runs live for about 20 minutes. Use quick Team messages to sync, and use your normal call app to talk.',
       },
       {
         q: 'When does the game start?',
-        a: 'When the person who created the team taps Start. The lobby waits as long as you need, so use that time to get everyone in, and use the quick messages in the Team tab to agree a time. The first screen after that shows your role.',
+        a: 'The game starts when the team creator taps Start. The lobby has no time limit, so wait until everyone is ready. The next screen shows your role.',
       },
       {
         q: 'What if someone has not turned up?',
-        a: 'You can start with fewer than five people. The missing roles\' clues are shared among the leads who are there, so the puzzle stays solvable. The leader can also add practice teammates (computer players) to fill empty seats.',
+        a: 'You can start with fewer than five people. Clues from missing roles are shared across the leads who are present. The leader can also add practice teammates to fill empty seats.',
       },
     ],
   },
@@ -41,28 +41,28 @@ export const FAQ: FaqGroup[] = [
     title: 'Playing',
     items: [
       {
-        q: 'What do I do as a lead (Product Lead, CTO, Quality Lead or Customer Lead)?',
-        a: 'Read your private clue on each decision. Tap Publish to team to post it to the Team tab, or tell your team on your call. Read what others publish. Then tap the option you recommend. You can change your recommendation at any time before the CEO decides.',
+        q: 'What do I do as a lead (Product, CTO, Quality, or Customer)?',
+        a: 'Read your private clue each round. Tap Publish to team to share it in the Team tab, or read it out on your call. Read what others share, then tap the option you recommend. You can change your recommendation before the CEO commits.',
       },
       {
         q: 'What do I do as the CEO?',
-        a: 'You have no clues of your own, so tap Share your clues in the Team tab, or ask on your call. When you are ready, tap an option and then tap the button to commit. Nobody else can make the final choice.',
+        a: 'You do not get private clues, so ask leads to share theirs. When ready, pick an option and commit it. Only the CEO can make the final choice.',
       },
       {
         q: 'Who can see my clue?',
-        a: 'Only you, until you tap Publish to team. After that your team can read it in the Team tab. Nobody can see which option is right either.',
+        a: 'Only you can see it until you tap Publish to team. After that, your team can read it in the Team tab. The game does not reveal the correct option directly.',
       },
       {
         q: 'What happens when the timer runs out?',
-        a: 'The team follows the option your leads recommended most. If nobody recommended anything, the game picks one at random. Keep an eye on the timer bar at the top of each decision.',
+        a: 'The game picks the option with the most lead recommendations. If no one recommended anything, it picks randomly. Watch the timer bar at the top of each decision.',
       },
       {
         q: 'Is there a right answer?',
-        a: 'Some paths end well and some do not. Each decision has clues that point towards the better choice, but no single clue gives it away. Teams that share what they know and weigh it together do best.',
+        a: 'Some paths end well and some do not. Clues point toward stronger choices, but no single clue gives away the answer. Teams that share and compare clues do best.',
       },
       {
         q: 'What does "Decision 4 of 10" mean?',
-        a: 'A full game is ten decisions. Some routes end sooner if the team takes a wrong turn. At the end you get a short note on what mattered.',
+        a: 'A full run has ten decisions. Some routes end early if the team makes a bad turn. At the end, you get a short summary of what mattered most.',
       },
     ],
   },
@@ -70,16 +70,16 @@ export const FAQ: FaqGroup[] = [
     title: 'Something went wrong',
     items: [
       {
-        q: 'My phone locked, lost signal or I closed the page',
-        a: 'Open the game again in the same browser on the same phone and tap Rejoin team on the first screen. If you do not see it, enter your name and your team code and tap Join team. You get your own seat and role back.',
+        q: 'My phone locked, lost signal, or I closed the page',
+        a: 'Open the game again in the same browser on the same phone and tap Rejoin team on the first screen. If that does not appear, enter your name and team code and tap Join team. You should get your seat and role back.',
       },
       {
         q: 'It says the team code is wrong or the team is full',
-        a: 'Check the 4 letters with your teammate. A team has up to 5 people, so a sixth person needs to create or join a different team.',
+        a: 'Double-check the 4-letter code with your teammate. Teams can have up to 5 people, so a sixth player needs a different team.',
       },
       {
         q: 'The CEO dropped out',
-        a: 'If the CEO stays disconnected, the game gives the role to the next connected teammate and the Team tab tells everyone. If they come back, they rejoin as a lead.',
+        a: 'If the CEO stays disconnected, the game gives CEO to the next connected teammate and notifies everyone in Team. If the original CEO comes back, they rejoin as a lead.',
       },
       {
         q: 'The page looks stuck or the timer froze',
@@ -87,7 +87,7 @@ export const FAQ: FaqGroup[] = [
       },
       {
         q: 'Do I need to install anything?',
-        a: 'No. It works in your phone browser. Turn on auto-lock for longer than usual, or keep the screen awake, so the game does not go to sleep during a decision.',
+        a: 'No install is needed. It runs in your phone browser. Set auto-lock longer than usual, or keep the screen awake, so the game does not sleep mid-round.',
       },
       {
         q: 'I still need help',
@@ -99,9 +99,9 @@ export const FAQ: FaqGroup[] = [
 
 /** A short "right now" tip for the current screen, shown at the top of the help sheet. */
 export function tipFor(phase: string, isCaptain: boolean, isLeader: boolean): string {
-  if (phase === 'lobby') return isLeader ? 'You created this team. Share the code, wait for everyone, then tap Start.' : 'Wait here until the team leader taps Start. Use the Team tab to agree when to meet.';
-  if (phase === 'intro') return 'Read your goal and role card. The game moves on by itself, or the CEO can skip ahead.';
-  if (phase === 'decision') return isCaptain ? 'Tap Share your clues in the Team tab, read what your leads publish, then pick an option and commit.' : 'Publish your clue to the team, read the others, then tap the option you recommend.';
-  if (phase === 'ending') return 'The game is over. Read what mattered, then leave the team or ask for a rematch with a new team.';
+  if (phase === 'lobby') return isLeader ? 'You created this team. Share the code, wait for everyone, then tap Start.' : 'Wait here until the team leader taps Start. Use Team messages to agree when to begin.';
+  if (phase === 'intro') return 'Read your goal and role card. The game continues automatically, or the CEO can skip ahead.';
+  if (phase === 'decision') return isCaptain ? 'Ask leads to share clues, read what they publish, then choose and commit an option.' : 'Share your clue, read other clues, then recommend an option.';
+  if (phase === 'ending') return 'The game is over. Read the summary, then leave the team or start again with a new team.';
   return '';
 }

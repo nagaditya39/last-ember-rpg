@@ -400,7 +400,7 @@ export class Team {
       this.endingId = next;
       this.phase = 'ending';
       this.deadline = 0;
-      this.system(`The programme ends: ${this.story.endings[next].title}.`);
+      this.system(`The game ends: ${this.story.endings[next].title}.`);
       this.broadcast();
       return;
     }

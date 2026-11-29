@@ -47,27 +47,27 @@ function savedName(): string {
 }
 
 const ROLE_BLURB: Record<Role, string> = {
-  captain: "You are the CEO. You make the team's decisions. You see no clues of your own, so ask your leads to publish theirs, then decide.",
-  seer: 'You see what is coming: market, customer and regulatory signals. Publish your clue to the team, and weigh the others\' clues.',
-  scout: 'You know what the systems and test cells can really do. Publish your clue to the team, and weigh the others\' clues.',
-  scholar: 'You know the quality records, rules and past lessons. Publish your clue to the team, and weigh the others\' clues.',
-  empath: 'You know what customers and colleagues truly want and fear. Publish your clue to the team, and weigh the others\' clues.',
+  captain: "You are the CEO. You make the final team decision. You do not see private clues, so ask your leads to publish them first.",
+  seer: 'You spot what is coming next: market, customer, and policy signals. Publish your clue and weigh what others share.',
+  scout: 'You know what the systems and test cells can really handle. Publish your clue and weigh what others share.',
+  scholar: 'You know the quality records, rules, and past lessons. Publish your clue and weigh what others share.',
+  empath: 'You understand what customers and colleagues care about most. Publish your clue and weigh what others share.',
 };
 
 const CUTSCENE_BEATS = [
-  { stage: 'Stage 1 · Setup', caption: 'The team sees the immediate situation.' },
-  { stage: 'Stage 2 · Signal', caption: 'A new signal shifts the mood.' },
-  { stage: 'Stage 3 · Pressure', caption: 'Constraints and trade-offs come into focus.' },
-  { stage: 'Stage 4 · Stakes', caption: 'Risks stack up across roles.' },
-  { stage: 'Stage 5 · Decision', caption: 'The CEO now has to choose.' },
+  { stage: 'Stage 1 · Setup', caption: 'The team sees what is happening now.' },
+  { stage: 'Stage 2 · Signal', caption: 'A new signal changes the mood.' },
+  { stage: 'Stage 3 · Pressure', caption: 'Limits and trade-offs are clear.' },
+  { stage: 'Stage 4 · Stakes', caption: 'Risks grow for every role.' },
+  { stage: 'Stage 5 · Decision', caption: 'The CEO must choose now.' },
 ];
 
 const INTRO_BEATS = [
-  { stage: 'Stage 1 · Context', caption: 'Where you are and why this matters now.' },
-  { stage: 'Stage 2 · Problem', caption: 'What is not working today.' },
-  { stage: 'Stage 3 · Opportunity', caption: 'What your team can change.' },
-  { stage: 'Stage 4 · Tension', caption: 'What makes this hard under pressure.' },
-  { stage: 'Stage 5 · Mission', caption: 'The objective before decisions begin.' },
+  { stage: 'Stage 1 · Context', caption: 'Where you are and why this matters.' },
+  { stage: 'Stage 2 · Problem', caption: 'What is failing today.' },
+  { stage: 'Stage 3 · Opportunity', caption: 'What your team can improve.' },
+  { stage: 'Stage 4 · Tension', caption: 'Why this is hard under pressure.' },
+  { stage: 'Stage 5 · Mission', caption: 'Your objective before decisions begin.' },
 ];
 
 function escSvg(s: string): string {
@@ -310,8 +310,8 @@ function Welcome({ onConnect, error, connecting, onHelp }: { onConnect: (n: stri
         <div className="flame big" aria-hidden>🌉</div>
         <h1>Project Bridgeline</h1>
         <p className="lead">
-          A team simulation played in about twenty minutes. One of you is the CEO and makes every decision. The other four are leads
-          (Product, CTO, Quality, Customer) who each see a private clue the others cannot, and publish it to the team.
+          A team simulation that takes about 20 minutes. One player is the CEO and makes the final choice each round. The other four are leads
+          (Product, CTO, Quality, Customer) who each get a private clue and can publish it to the team.
         </p>
         <label className="field">
           <span>Your name</span>
@@ -323,8 +323,8 @@ function Welcome({ onConnect, error, connecting, onHelp }: { onConnect: (n: stri
               Begin the practice run
             </button>
             <p className="fine">
-              You play with four practice teammates who publish clues and recommend options. This preview runs entirely in your browser; the real game
-              uses a server so human teams can play together.
+              You play with four practice teammates who publish clues and suggest options. This preview runs in your browser; the live game uses a server
+              so real teams can play together.
             </p>
           </>
         ) : (
@@ -348,7 +348,7 @@ function Welcome({ onConnect, error, connecting, onHelp }: { onConnect: (n: stri
         )}
         {error && <p className="error" role="alert">{error}</p>}
         <button className="ghost helplink" onClick={onHelp}>
-          New here? Read the FAQ
+        New here? Open Help & FAQ
         </button>
       </div>
     </div>
@@ -402,9 +402,9 @@ function Lobby({ view, net }: { view: View; net: Net }) {
             </div>
           )}
           <button className="primary" onClick={() => net.emit('start', pref === 'random' ? {} : { captain: pref === 'captain' })}>
-            Start the programme ({view.members.length} {view.members.length === 1 ? 'player' : 'players'})
+            Start the game ({view.members.length} {view.members.length === 1 ? 'player' : 'players'})
           </button>
-          <p className="fine">Roles are drawn at random. With fewer than five players, the missing roles' clues are shared among the leads.</p>
+          <p className="fine">Roles are random. With fewer than five players, clues from missing roles are shared across the leads.</p>
         </>
       ) : (
         <p className="waiting">Waiting for the team leader to start…</p>
@@ -489,12 +489,12 @@ function Intro({ view, net, remaining }: { view: View; net: Net; remaining: numb
           </button>
         ) : (
           <button className="primary cutscene-start" onClick={() => net.emit('skip')} disabled={!canSkip}>
-            {canSkip ? 'Begin the programme' : 'Waiting for leader…'}
+            {canSkip ? 'Begin the game' : 'Waiting for leader…'}
           </button>
         )}
       </div>
       <RoleCard role={view.you.role} />
-      {!canSkip && <p className="fine">The leader or CEO can start once everyone has read this.</p>}
+      {!canSkip && <p className="fine">The leader or CEO can start once everyone is ready.</p>}
     </div>
   );
 }
@@ -562,7 +562,7 @@ function Decision({ view, net, remaining }: { view: View; net: Net; remaining: n
             <div className="sheet-body recap-body">
               <img src={frames[0].src} alt={`${node.title} recap image`} className="recap-img" />
               <p>{node.scene}</p>
-              <p className="fine"><b>Current scenario.</b> {node.title}</p>
+              <p className="fine"><b>Current scene.</b> {node.title}</p>
             </div>
           </div>
         </div>
@@ -576,7 +576,7 @@ function Decision({ view, net, remaining }: { view: View; net: Net; remaining: n
         {view.aftermath && <p className="aftermath">{view.aftermath}</p>}
         {!cutsceneOpen && (
           <button className="recap-banner" onClick={() => setRecapOpen(true)}>
-            Tap for scene recap
+            Open scene recap
           </button>
         )}
 
@@ -586,7 +586,7 @@ function Decision({ view, net, remaining }: { view: View; net: Net; remaining: n
               <div key={h.from} className={`hint ${h.from}`}>
                 <span className="hlabel">
                   <span aria-hidden>{ROLE_ICON[h.from as HintRoleKey]}</span> {HINT_TITLE[h.from as HintRoleKey]}
-                  <em>only you can see this until you publish it</em>
+                  <em>only you can see this until you share it</em>
                 </span>
                 <p>{h.text}</p>
                 <button className="ghost pub" disabled={h.published} onClick={() => net.emit('publish', { role: h.from })}>
@@ -596,9 +596,9 @@ function Decision({ view, net, remaining }: { view: View; net: Net; remaining: n
             ))}
           </div>
         )}
-        {captain && view.hints.length === 0 && <p className="fine">You are the CEO: ask your leads to publish their clues, then decide.</p>}
+        {captain && view.hints.length === 0 && <p className="fine">You are the CEO: ask your leads to share their clues, then decide.</p>}
 
-        <h3>{captain ? 'Choose your next move' : 'Recommend a move to the CEO'}</h3>
+        <h3>{captain ? 'Choose the next move' : 'Recommend a move to the CEO'}</h3>
         <ul className="options">
           {node.options.map((o) => {
             const selected = captain ? pending === o.id : o.mine;
@@ -623,7 +623,7 @@ function Decision({ view, net, remaining }: { view: View; net: Net; remaining: n
             </button>
           </div>
         ) : (
-          <p className="fine">The CEO decides. If time runs out, the most-suggested option is taken.</p>
+          <p className="fine">The CEO decides. If time runs out, the most suggested option is chosen.</p>
         )}
       </div>
     </>
@@ -641,7 +641,7 @@ function Ending({ view, onAgain }: { view: View; onAgain: () => void }) {
       <p className="story">{e.text}</p>
       <div className="debrief">
         <b>What mattered.</b> {e.debrief}
-        <div className="fine">Final choice: "{e.lastChoice}" · {e.decisions} decisions made</div>
+        <div className="fine">Final choice: "{e.lastChoice}" · {e.decisions} choices made</div>
       </div>
       <button className="primary" onClick={onAgain}>
         {IS_DEMO ? 'Play again' : 'Leave the team'}
@@ -705,7 +705,7 @@ function FeedPanel({ view, chat, net, active }: { view: View; chat: ChatMsg[]; n
         )}
       </div>
       <div className="presets" role="group" aria-label="Quick messages">
-        {lobby && <p className="fine">Agree when to meet, then the leader taps Start. These are the only messages in the game.</p>}
+        {lobby && <p className="fine">Agree when to meet, then the leader taps Start. These are the only in-game messages.</p>}
         <div className="pgrid">
           {shown.map((p) => (
             <button key={p.id} disabled={cool} onClick={() => say(p.id)}>

@@ -1,7 +1,7 @@
 {
   "title": "Project Bridgeline",
-  "goal": "Take Bridgeline from a lab prototype to a trusted platform that every Halden India site can use, and win the Leadership Review’s approval before the quarter closes.",
-  "intro": "At Halden Aerospace India’s Bengaluru engineering centre, engineers lose hours every week chasing test data across inboxes and spreadsheets. Your small team has a prototype that could connect engineers, test cells and suppliers in one place, and the Leadership Review is six weeks away. Your CEO decides every step, but only your four leads can see what is coming, and each of them sees only part of the picture. Share what you know, compare, and trust wisely.",
+  "goal": "Turn Bridgeline from a lab prototype into a trusted platform every Halden India site can use, and win Leadership Review approval before the quarter ends.",
+  "intro": "At Halden Aerospace India’s Bengaluru engineering center, engineers lose hours each week searching for test data across inboxes and spreadsheets. Your small team built a prototype that could connect engineers, test cells, and suppliers in one place. The Leadership Review is six weeks away. The CEO makes each final choice, but the four leads each see only part of the picture. Share what you know, compare clues, and choose carefully.",
   "chapters": [
     "The Prototype",
     "The Scale-Up",
@@ -15,7 +15,7 @@
       "title": "The Whiteboard Idea",
       "chapter": 0,
       "band": "c1",
-      "scene": "Monday morning at the Bengaluru engineering centre. Three engineers are hunting for the same engine-test result across inboxes and spreadsheets, again. On the whiteboard, your team has sketched Bridgeline, a shared space where engineers, test cells and suppliers can post what they find. You have a small budget and plenty of enthusiasm. How do you begin?",
+      "scene": "Monday morning at the Bengaluru engineering center. Three engineers are again searching inboxes and spreadsheets for the same engine test result. On the whiteboard, your team has sketched Bridgeline: one shared place where engineers, test cells, and suppliers can post what they find. You have a small budget and strong momentum. How do you start?",
       "options": [
         {
           "id": "a",
@@ -33,7 +33,7 @@
         },
         {
           "id": "c",
-          "label": "Announce Bridgeline to the whole centre at the next all-hands",
+          "label": "Announce Bridgeline to the whole center at the next all-hands",
           "type": "weak",
           "to": "d2",
           "aftermath": "The announcement earns applause and a dozen new demands. Nobody is quite sure what Bridgeline actually does."
@@ -63,7 +63,7 @@
       "title": "The First Access Request",
       "chapter": 0,
       "band": "c1",
-      "scene": "The prototype needs live data from the engine test cells. The test operations lead is cautious. An old service account still has broad access to everything, and using it would save weeks.",
+      "scene": "The prototype needs live data from the engine test cells. The test operations lead is careful. An old service account still has broad access to everything, and using it would save weeks.",
       "options": [
         {
           "id": "a",
@@ -107,7 +107,7 @@
       "title": "The Team Question",
       "chapter": 0,
       "band": "c1",
-      "scene": "The prototype works, but it needs one more builder before it can go further. Three people come to mind, and each would change what Bridgeline becomes.",
+      "scene": "The prototype works, but you need one more builder to keep going. Three people come to mind, and each choice will shape what Bridgeline becomes.",
       "options": [
         {
           "id": "a",
@@ -125,7 +125,7 @@
         },
         {
           "id": "c",
-          "label": "Invite a sceptical quality engineer to try to break it",
+          "label": "Invite a skeptical quality engineer to try to break it",
           "type": "strong",
           "to": "@ch1",
           "aftermath": "She finds four faults in a day. Then she starts fixing them."
@@ -133,7 +133,7 @@
       ],
       "hints": {
         "seer": [
-          "Programmes that survive leadership reviews are the ones that have already answered their sceptics."
+          "Programs that survive leadership reviews are the ones that have already answered their skeptics."
         ],
         "scout": [
           "The lone engineer’s code is quick but undocumented. The quality engineer’s last review caught three failure cases in a rival tool."
@@ -151,14 +151,14 @@
       "title": "Pilot Day",
       "chapter": 1,
       "band": "d45",
-      "scene": "The pilot at one test cell goes well. Two other sites are asking for access, and a conference organiser has noticed your name. Everyone wants Bridgeline now, and each choice sets a different pace.",
+      "scene": "The pilot at one test cell goes well. Two other sites now want access, and a conference organizer has noticed your team. Everyone wants Bridgeline now, and each choice sets a different pace.",
       "options": [
         {
           "id": "a",
           "label": "Take the pilot on tour at an industry conference",
           "type": "detour",
           "to": "dr_b",
-          "aftermath": "A conference badge, a stage slot and a stack of business cards. Back at the centre, the backlog grows."
+          "aftermath": "A conference badge, a stage slot, and a stack of business cards. Back at the center, the backlog grows."
         },
         {
           "id": "b",
@@ -195,7 +195,7 @@
       "title": "The Data Boundary",
       "chapter": 1,
       "band": "d45",
-      "scene": "Bridgeline now surfaces engine-health insights that customers would love to see. The airline customer’s operations team has asked for direct access, and your account manager is eager to please.",
+      "scene": "Bridgeline now shows engine health insights customers would value. The airline customer’s operations team has asked for direct access, and your account manager is eager to say yes.",
       "options": [
         {
           "id": "a",
@@ -209,7 +209,7 @@
           "label": "Build a separate customer portal first",
           "type": "detour",
           "to": "dr_c",
-          "aftermath": "A promising idea and a long road. Word spreads, and a start-up calls."
+          "aftermath": "A promising idea and a long road. Word spreads, and a startup calls."
         },
         {
           "id": "c",
@@ -239,7 +239,7 @@
       "title": "The Borrowed Sponsor",
       "chapter": 1,
       "band": "drift",
-      "scene": "Your early choices left Bridgeline with a modest reputation. A senior sponsor from procurement offers budget, but she wants the platform reshaped around supplier cost savings. The offer is generous, and it has strings.",
+      "scene": "Your early choices gave Bridgeline only modest momentum. A senior procurement sponsor offers budget, but she wants the platform reshaped around supplier cost savings. The offer is generous, but it has strings attached.",
       "options": [
         {
           "id": "a",
@@ -271,7 +271,7 @@
           "The supplier module is half-built. Reshaping around it would delay the engineering features by months."
         ],
         "scholar": [
-          "Programmes with a signed charter have outlasted changes of sponsor in this company’s history."
+          "Programs with a signed charter have outlasted sponsor changes in this company’s history."
         ],
         "empath": [
           "She wants a win, but she respects people who negotiate. What she dislikes most is surprises."
@@ -283,7 +283,7 @@
       "title": "The Conference Corridor",
       "chapter": 1,
       "band": "drift",
-      "scene": "Between sessions at the aerospace conference, a leader from another business unit asks to see Bridgeline. Nearby, a recruiter from a rival firm offers coffee and says he has heard good things.",
+      "scene": "Between sessions at the aerospace conference, a leader from another business unit asks to see Bridgeline. Nearby, a recruiter from a rival company offers coffee and says he has heard good things.",
       "options": [
         {
           "id": "a",
@@ -324,10 +324,10 @@
     },
     "dr_c": {
       "id": "dr_c",
-      "title": "The Start-up’s Offer",
+      "title": "The Startup Offer",
       "chapter": 1,
       "band": "drift",
-      "scene": "A young analytics start-up has heard about Bridgeline and offers to run its analytics as a service, quickly and cheaply. The founders are sharp and in a hurry. Your team could use the speed.",
+      "scene": "A young analytics startup has heard about Bridgeline and offers to run analytics as a service quickly and cheaply. The founders are sharp and moving fast. Your team could use the speed.",
       "options": [
         {
           "id": "a",
@@ -348,12 +348,12 @@
           "label": "Learn what they do well and bring it in through the supplier process",
           "type": "right",
           "to": "m7",
-          "aftermath": "The start-up passes the supplier checks slowly, but it does pass. Bridgeline gains a faster engine."
+          "aftermath": "The startup passes supplier checks slowly, but it does pass. Bridgeline gains a faster engine."
         }
       ],
       "hints": {
         "seer": [
-          "Start-ups with sharp ideas tend to be acquired or to vanish. Whatever you rely on should survive either."
+          "Startups with sharp ideas tend to be acquired or disappear. Whatever you rely on should survive either outcome."
         ],
         "scout": [
           "Their prototype is faster than yours on the same sample, but it has never been tested at scale."
@@ -371,7 +371,7 @@
       "title": "The Credit Question",
       "chapter": 1,
       "band": "d68",
-      "scene": "The Leadership Review deck is due tonight. It lists you and your sponsor. The early engineer who built Bridgeline’s search layer is not mentioned anywhere, and she has not asked to be.",
+      "scene": "The Leadership Review deck is due tonight. It lists you and your sponsor. The early engineer who built Bridgeline’s search layer is not named, and she has not asked for credit.",
       "options": [
         {
           "id": "a",
@@ -403,7 +403,7 @@
           "The search layer has no documentation. Its builder is the only person who can explain it to the reviewers."
         ],
         "scholar": [
-          "Company recognition guidelines expect every material contributor to be acknowledged in programme reviews."
+          "Company recognition guidelines expect every key contributor to be acknowledged in review meetings."
         ],
         "empath": [
           "She has not asked for credit, which is exactly why it matters. She would rather speak for her work than be thanked afterwards."
@@ -415,7 +415,7 @@
       "title": "The Incident Alert",
       "chapter": 2,
       "band": "d68",
-      "scene": "Three weeks before the review, a permissions bug lets one site’s maintenance notes appear to users at another site for several minutes. So far, nobody has noticed except you.",
+      "scene": "Three weeks before the review, a permissions bug lets one site’s maintenance notes appear at another site for several minutes. So far, only you have noticed.",
       "options": [
         {
           "id": "a",
@@ -459,7 +459,7 @@
       "title": "The Rival Platform",
       "chapter": 2,
       "band": "d68",
-      "scene": "Another team has built Nexus, a platform with a livelier look and a handful of features Bridgeline lacks. Leadership has noticed, and the Review will compare the two. Your people are anxious.",
+      "scene": "Another team built Nexus, a platform with a fresher look and some features Bridgeline lacks. Leadership has noticed, and the Review will compare both tools. Your team is anxious.",
       "options": [
         {
           "id": "a",
@@ -491,7 +491,7 @@
           "Nexus has a better interface but weak search and no assurance record. Bridgeline is the reverse."
         ],
         "scholar": [
-          "Past programme reviews have rewarded integrated proposals over competing ones."
+          "Past review meetings have rewarded integrated proposals over competing ones."
         ],
         "empath": [
           "The Nexus team is as nervous as yours. Their lead has been looking for a way to talk."
@@ -503,7 +503,7 @@
       "title": "The Rehearsal",
       "chapter": 2,
       "band": "d910",
-      "scene": "A trusted mentor listens to a full rehearsal of your Review presentation. He is blunt: you have too much good material. You can lead with one of two strong stories, or try to use it all.",
+      "scene": "A trusted mentor watches a full rehearsal of your Review presentation. He is blunt: you have too much good material. You can lead with one strong story, or try to cover everything.",
       "options": [
         {
           "id": "a",
@@ -547,7 +547,7 @@
       "title": "The Leadership Review",
       "chapter": 3,
       "band": "d910",
-      "scene": "The room is full, the screen is bright, and your presentation lands well. Then the Chair asks the question you hoped to avoid: who owns Bridgeline when the pilot team moves on, and what happens at a site that does not want it?",
+      "scene": "The room is full and your presentation lands well. Then the Chair asks the question you hoped to avoid: who owns Bridgeline when the pilot team moves on, and what happens at a site that does not want it?",
       "options": [
         {
           "id": "a",
@@ -596,50 +596,50 @@
       "id": "end_alt1",
       "title": "The Quiet Shelf",
       "kind": "alt",
-      "text": "Bridgeline never finds its footing. The demos fade, the data goes stale, and the project folder slips down the shared drive. A year later, an engineer stumbles on it and wonders what might have been.",
-      "debrief": "The early choices decide whether people want a tool at all. Starting from users’ real pain, getting access properly and inviting honest challenge would have built the support Bridgeline needed."
+      "text": "Bridgeline never finds traction. The demos fade, the data gets stale, and the project folder drifts down the shared drive. A year later, an engineer finds it and wonders what might have been.",
+      "debrief": "Early choices decide whether people want the tool at all. Starting from real user pain, setting up access correctly, and inviting honest challenge would have built the support Bridgeline needed."
     },
     "end_alt2": {
       "id": "end_alt2",
       "title": "The Rollback",
       "kind": "alt",
-      "text": "A rushed expansion exposes information that should never have left its team. Access is frozen within the hour and Bridgeline is switched off for review. The inquiry is fair, thorough and long.",
-      "debrief": "Pace is a decision, not a virtue. Growing one site at a time and sharing curated summaries instead of raw access would have protected the trust the platform depends on."
+      "text": "A rushed expansion exposes information that should never have left its team. Access is frozen within the hour and Bridgeline is shut down for review. The inquiry is fair, thorough, and long.",
+      "debrief": "Speed is a choice, not a virtue by itself. Growing one site at a time and sharing curated summaries instead of raw access would have protected the trust this platform depends on."
     },
     "end_alt3": {
       "id": "end_alt3",
       "title": "The Side Project",
       "kind": "alt",
-      "text": "Bridgeline survives, but only as a small tool serving one department. It is useful and tidy, and nothing like the company-wide network you imagined.",
-      "debrief": "Detours need a clear way back. Help works best when goals and limits are agreed in writing, and outside offers should come in through the proper door."
+      "text": "Bridgeline survives, but only as a small tool for one department. It is useful and tidy, but nothing like the company-wide network you imagined.",
+      "debrief": "Detours need a clear path back. Help works best when goals and limits are agreed in writing, and outside offers should come through the right channels."
     },
     "end_alt4": {
       "id": "end_alt4",
       "title": "The Burnt Bridge",
       "kind": "alt",
-      "text": "A hasty move costs you something that is hard to rebuild. Key colleagues drift away, and the platform loses the people who understood it best. The Review goes ahead without a strong case.",
-      "debrief": "Rash choices spend trust faster than it can be earned. Crediting colleagues, owning problems openly and working with rivals would have kept the team whole."
+      "text": "A hasty move costs you trust that is hard to rebuild. Key colleagues drift away, and the platform loses the people who knew it best. The Review goes ahead without a strong case.",
+      "debrief": "Rash choices burn trust faster than it can be earned. Crediting colleagues, owning problems openly, and working with rivals would have kept the team together."
     },
     "end_alt5": {
       "id": "end_alt5",
       "title": "The Perfect Pilot",
       "kind": "alt",
-      "text": "Careful to a fault, you keep Bridgeline small, quiet and safe. The Review praises the effort, and funds a rival instead. The pilot carries on, for a while.",
-      "debrief": "Caution is not the same as care. Staying silent, giving way to a rival and leaving credit unsettled all felt safe, and each of them cost trust or momentum."
+      "text": "Too careful for too long, you keep Bridgeline small, quiet, and safe. The Review praises the effort but funds a rival instead. The pilot continues for a while.",
+      "debrief": "Caution is not the same as care. Staying silent, stepping aside for a rival, and leaving credit unsettled all felt safe, but each one cost trust or momentum."
     },
     "end_alt6": {
       "id": "end_alt6",
       "title": "The Last Question",
       "kind": "alt",
-      "text": "The Review ends politely. Leaders like Bridgeline, but without a focused story or a clear answer on ownership they ask you to come back next quarter. The momentum does not wait.",
-      "debrief": "The final stretch rewards focus and accountability. A clear opening story and a named owner turn goodwill into a decision."
+      "text": "The Review ends politely. Leaders like Bridgeline, but without a focused story or a clear ownership plan they ask you to return next quarter. Momentum does not wait.",
+      "debrief": "The final stretch rewards focus and accountability. A clear opening story and a named owner turn goodwill into action."
     },
     "end_true": {
       "id": "end_true",
       "title": "Bridgeline Goes Live",
       "kind": "true",
-      "text": "The Chair smiles. Bridgeline is approved for opt-in rollout across the India sites, with a named owner, a small standing team and quarterly assurance reviews. In the corridor, the early engineer, the sceptical quality lead and the rival team’s lead are already planning the first training session.",
-      "debrief": "You started with real users, earned trust through honesty, credited every builder and joined forces with a rival. Ownership and safety, shown openly, made the case."
+      "text": "The Chair smiles. Bridgeline is approved for opt-in rollout across India sites, with a named owner, a small standing team, and quarterly assurance reviews. In the corridor, the early engineer, the skeptical quality lead, and the rival team’s lead are already planning the first training session.",
+      "debrief": "You started with real users, earned trust through honesty, credited every builder, and joined forces with a rival. Clear ownership and visible safety made the case."
     }
   }
 }
