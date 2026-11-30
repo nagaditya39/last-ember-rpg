@@ -55,19 +55,19 @@ const ROLE_BLURB: Record<Role, string> = {
 };
 
 const CUTSCENE_BEATS = [
-  { stage: 'Stage 1 · Setup', caption: 'The team sees what is happening now.' },
-  { stage: 'Stage 2 · Signal', caption: 'A new signal changes the mood.' },
-  { stage: 'Stage 3 · Pressure', caption: 'Limits and trade-offs are clear.' },
-  { stage: 'Stage 4 · Stakes', caption: 'Risks grow for every role.' },
-  { stage: 'Stage 5 · Decision', caption: 'The Decision Lead must choose now.' },
+  { stage: 'Stage 1 · Situation', caption: 'Current state and immediate context.' },
+  { stage: 'Stage 2 · Shift', caption: 'A new signal changes the path.' },
+  { stage: 'Stage 3 · Friction', caption: 'Constraints and trade-offs emerge.' },
+  { stage: 'Stage 4 · Impact', caption: 'Risks and consequences become visible.' },
+  { stage: 'Stage 5 · Choice', caption: 'The team aligns before the decision.' },
 ];
 
 const INTRO_BEATS = [
-  { stage: 'Stage 1 · Context', caption: 'Where you are and why this matters.' },
-  { stage: 'Stage 2 · Problem', caption: 'What is failing today.' },
-  { stage: 'Stage 3 · Opportunity', caption: 'What your team can improve.' },
-  { stage: 'Stage 4 · Tension', caption: 'Why this is hard under pressure.' },
-  { stage: 'Stage 5 · Mission', caption: 'Your objective before decisions begin.' },
+  { stage: 'Stage 1 · Brief', caption: 'Mission and operating context.' },
+  { stage: 'Stage 2 · Pain Point', caption: 'What is currently not working.' },
+  { stage: 'Stage 3 · Opportunity', caption: 'What improvement is possible now.' },
+  { stage: 'Stage 4 · Constraints', caption: 'What makes this hard under pressure.' },
+  { stage: 'Stage 5 · Objective', caption: 'What success looks like for this run.' },
 ];
 
 type CutsceneFrame = {
@@ -89,11 +89,16 @@ function splitScene(scene: string): string[] {
 function stageSceneText(parts: string[], frame: number, total: number): string {
   if (!parts.length) return '';
   const safeTotal = Math.max(1, total);
-  const start = Math.floor((frame / safeTotal) * parts.length);
-  const end = Math.floor(((frame + 1) / safeTotal) * parts.length);
-  const from = Math.min(parts.length, start);
-  const to = Math.max(from + 1, Math.min(parts.length, end));
-  return parts.slice(from, to).join(' ').trim();
+
+  // When there are fewer sentence parts than frames, map at most one part per frame
+  // to avoid repeating the same sentence across adjacent frames.
+  if (parts.length <= safeTotal) {
+    return parts[frame] ?? '';
+  }
+
+  const from = Math.floor((frame * parts.length) / safeTotal);
+  const to = Math.floor(((frame + 1) * parts.length) / safeTotal);
+  return parts.slice(from, Math.max(from + 1, to)).join(' ').trim();
 }
 
 function imageForFrame(images: string[] | undefined, frame: number): string | undefined {
@@ -123,7 +128,7 @@ function cutsceneFrames(title: string, scene: string, images?: string[]) {
   return CUTSCENE_BEATS.map((beat, i) => ({
     src: imageForFrame(images, i) ?? makeFrameImage(title, beat.stage, i),
     alt: `${title} cut-scene frame ${i + 1}`,
-    caption: beat.caption,
+    caption: `${beat.stage} · ${title}`,
   }));
 }
 
