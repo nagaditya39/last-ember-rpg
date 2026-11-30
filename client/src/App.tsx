@@ -508,6 +508,7 @@ function CutsceneOverlay({
   const frameRef = useRef(frame);
   const onFrameChangeRef = useRef(onFrameChange);
   const onCompleteRef = useRef(onComplete);
+  const manualPauseUntilRef = useRef(0);
 
   useEffect(() => {
     frameRef.current = frame;
@@ -539,10 +540,15 @@ function CutsceneOverlay({
     let autoStep = 0;
     setAdvanceLeftMs(totalMs);
     const t = setInterval(() => {
-      const elapsed = Date.now() - started;
+      const nowTs = Date.now();
+      const elapsed = nowTs - started;
       const left = Math.max(0, totalMs - elapsed);
       setAdvanceLeftMs(left);
-      if (autoStep < frames.length - 1 && elapsed >= (autoStep + 1) * perFrameMs) {
+      if (
+        nowTs >= manualPauseUntilRef.current
+        && autoStep < frames.length - 1
+        && elapsed >= (autoStep + 1) * perFrameMs
+      ) {
         autoStep += 1;
         if (frameRef.current < frames.length - 1) onFrameChangeRef.current(frameRef.current + 1);
       }
@@ -569,20 +575,25 @@ function CutsceneOverlay({
     return () => clearInterval(t);
   }, [autoAdvance, autoAdvanceSeconds, autoComplete, canNext, frame, frames.length, totalDurationSeconds]);
 
+  const onManualFrameChange = (nextFrame: number) => {
+    if (autoAdvance) manualPauseUntilRef.current = Date.now() + 1400;
+    onFrameChange(nextFrame);
+  };
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowLeft' && canBack) {
         e.preventDefault();
-        onFrameChange(Math.max(0, frame - 1));
+        onManualFrameChange(Math.max(0, frame - 1));
       }
       if (e.key === 'ArrowRight' && canNext) {
         e.preventDefault();
-        onFrameChange(Math.min(frames.length - 1, frame + 1));
+        onManualFrameChange(Math.min(frames.length - 1, frame + 1));
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [canBack, canNext, frame, frames.length, onFrameChange]);
+  }, [autoAdvance, canBack, canNext, frame, frames.length, onFrameChange]);
 
   return (
     <div className="cutscene" role="dialog" aria-modal="true" aria-label={ariaLabel}>
@@ -606,7 +617,7 @@ function CutsceneOverlay({
             <button
               className="ghost cutscene-nav-btn"
               disabled={!canBack}
-              onClick={() => onFrameChange(Math.max(0, frame - 1))}
+              onClick={() => onManualFrameChange(Math.max(0, frame - 1))}
               aria-label={previousAriaLabel}
             >
               ← Previous
@@ -614,7 +625,7 @@ function CutsceneOverlay({
             <button
               className="ghost cutscene-nav-btn"
               disabled={!canNext}
-              onClick={() => onFrameChange(Math.min(frames.length - 1, frame + 1))}
+              onClick={() => onManualFrameChange(Math.min(frames.length - 1, frame + 1))}
               aria-label={nextAriaLabel}
             >
               Next →
