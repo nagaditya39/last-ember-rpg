@@ -70,6 +70,13 @@ const INTRO_BEATS = [
   { stage: 'Stage 5 · Mission', caption: 'Your objective before decisions begin.' },
 ];
 
+type CutsceneFrame = {
+  src: string;
+  alt: string;
+  caption: string;
+  text?: string;
+};
+
 function escSvg(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
@@ -80,8 +87,10 @@ function splitScene(scene: string): string[] {
 }
 
 function stageSceneText(parts: string[], frame: number, total: number): string {
-  const end = Math.max(1, Math.ceil(((frame + 1) / total) * parts.length));
-  return parts.slice(0, end).join(' ').trim();
+  const perFrame = Math.max(1, Math.ceil(parts.length / Math.max(1, total)));
+  const start = Math.min(parts.length - 1, frame * perFrame);
+  const end = Math.min(parts.length, start + perFrame);
+  return parts.slice(start, end).join(' ').trim();
 }
 
 function imageForFrame(images: string[] | undefined, frame: number): string | undefined {
@@ -204,8 +213,8 @@ export default function App() {
       <main className="layout">
         <section className="stage" aria-label="Game">
           {view.phase === 'lobby' && <Lobby view={view} net={net} />}
-          {view.phase === 'intro' && <Intro view={view} net={net} remaining={remaining} />}
-          {view.phase === 'decision' && <Decision key={`d-${view.slot}-${view.node?.title ?? ''}`} view={view} net={net} remaining={remaining} />}
+          {view.phase === 'intro' && <Intro view={view} net={net} />}
+          {view.phase === 'decision' && <Decision view={view} net={net} remaining={remaining} />}
           {view.phase === 'ending' && <Ending view={view} onAgain={leave} />}
         </section>
         <FeedPanel view={view} chat={chat} net={net} active={tab === 'chat'} />
@@ -455,63 +464,165 @@ function Timer({ remaining, total }: { remaining: number; total: number }) {
   );
 }
 
-function Intro({ view, net, remaining }: { view: View; net: Net; remaining: number }) {
+function CutsceneOverlay({
+  ariaLabel,
+  frames,
+  frame,
+  onFrameChange,
+  previousAriaLabel,
+  nextAriaLabel,
+  onComplete,
+  completeLabel,
+  completeDisabled = false,
+  autoAdvance = false,
+  autoAdvanceSeconds = 5,
+  autoComplete = false,
+}: {
+  ariaLabel: string;
+  frames: CutsceneFrame[];
+  frame: number;
+  onFrameChange: (frame: number) => void;
+  previousAriaLabel: string;
+  nextAriaLabel: string;
+  onComplete: () => void;
+  completeLabel: string;
+  completeDisabled?: boolean;
+  autoAdvance?: boolean;
+  autoAdvanceSeconds?: number;
+  autoComplete?: boolean;
+}) {
+  const canBack = frame > 0;
+  const canNext = frame < frames.length - 1;
+  const [completeArmed, setCompleteArmed] = useState(false);
+  const [advanceLeftMs, setAdvanceLeftMs] = useState(Math.max(2, autoAdvanceSeconds) * 1000);
+
+  useEffect(() => {
+    if (canNext) {
+      setCompleteArmed(false);
+      return;
+    }
+    if (autoAdvance) {
+      setCompleteArmed(true);
+      return;
+    }
+    const t = setTimeout(() => setCompleteArmed(true), 280);
+    return () => clearTimeout(t);
+  }, [autoAdvance, canNext, frame]);
+
+  useEffect(() => {
+    if (!autoAdvance) return;
+    const durationMs = Math.max(2, autoAdvanceSeconds) * 1000;
+    const started = Date.now();
+    setAdvanceLeftMs(durationMs);
+    const t = setInterval(() => {
+      const left = Math.max(0, durationMs - (Date.now() - started));
+      setAdvanceLeftMs(left);
+      if (left > 0) return;
+      clearInterval(t);
+      if (canNext) onFrameChange(Math.min(frames.length - 1, frame + 1));
+      else if (autoComplete) onComplete();
+    }, 200);
+    return () => clearInterval(t);
+  }, [autoAdvance, autoAdvanceSeconds, autoComplete, canNext, frame, frames.length]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft' && canBack) {
+        e.preventDefault();
+        onFrameChange(Math.max(0, frame - 1));
+      }
+      if (e.key === 'ArrowRight' && canNext) {
+        e.preventDefault();
+        onFrameChange(Math.min(frames.length - 1, frame + 1));
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [canBack, canNext, frame, frames.length, onFrameChange]);
+
+  return (
+    <div className="cutscene" role="dialog" aria-modal="true" aria-label={ariaLabel}>
+      <div className="cutscene-shell">
+        <div className="cutscene-stage">
+          <div className="cutscene-media">
+            <img src={frames[frame].src} alt={frames[frame].alt} className="cutscene-img" />
+            <div className="cutscene-caption">
+              <b>{frames[frame].caption}</b>
+              {frames[frame].text && <p className="cutscene-stage-text">{frames[frame].text}</p>}
+            </div>
+            <b className="cutscene-progress">{frame + 1} / {frames.length}</b>
+            {autoAdvance && (
+              <span className="cutscene-advance">Next in {Math.max(1, Math.ceil(advanceLeftMs / 1000))}s</span>
+            )}
+          </div>
+          <div className="cutscene-nav" aria-label="Cut-scene navigation">
+            <button
+              className="ghost cutscene-nav-btn"
+              disabled={!canBack}
+              onClick={() => onFrameChange(Math.max(0, frame - 1))}
+              aria-label={previousAriaLabel}
+            >
+              ← Previous
+            </button>
+            <button
+              className="ghost cutscene-nav-btn"
+              disabled={!canNext}
+              onClick={() => onFrameChange(Math.min(frames.length - 1, frame + 1))}
+              aria-label={nextAriaLabel}
+            >
+              Next →
+            </button>
+          </div>
+          {!canNext && (!autoAdvance || !autoComplete) && (
+            <button className="primary cutscene-complete" onClick={onComplete} disabled={completeDisabled || !completeArmed}>
+              {completeLabel}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Intro({ view, net }: { view: View; net: Net }) {
   const canSkip = view.you.isCaptain || view.you.isLeader;
   const [frame, setFrame] = useState(0);
   const [cutsceneOpen, setCutsceneOpen] = useState(true);
   useEffect(() => {
     setFrame(0);
     setCutsceneOpen(true);
-  }, [view.title, view.intro, view.goal]);
-  useEffect(() => {
-    if (remaining <= 0) setCutsceneOpen(false);
-  }, [remaining]);
+  }, [view.title, view.goal, view.intro]);
   const frames = useMemo(() => introFrames(view.title, view.intro, view.goal, view.introImages), [view.title, view.intro, view.goal, view.introImages]);
-  const canBack = frame > 0;
-  const canNext = frame < frames.length - 1;
+  const introReadSeconds = Math.max(2, view.readSeconds ?? 5);
+  const onBegin = () => {
+    setCutsceneOpen(false);
+    if (canSkip) net.emit('skip');
+  };
   return (
     <>
       {cutsceneOpen && (
-        <div className="cutscene" role="dialog" aria-modal="true" aria-label="Introduction cut-scene">
-          <div className="cutscene-shell">
-            <div className="cutscene-stage">
-              <img src={frames[frame].src} alt={frames[frame].alt} className="cutscene-img" />
-              <div className="cutscene-caption">
-                <b>{frames[frame].caption}</b>
-                <p className="cutscene-stage-text">{frames[frame].text}</p>
-              </div>
-            </div>
-            <div className="cutscene-nav">
-              <button className="ghost" disabled={!canBack} onClick={() => setFrame((f) => Math.max(0, f - 1))} aria-label="Previous intro stage">
-                ←
-              </button>
-              <b>{frame + 1} / {frames.length}</b>
-              {canNext ? (
-                <button className="ghost" onClick={() => setFrame((f) => Math.min(frames.length - 1, f + 1))} aria-label="Next intro stage">
-                  →
-                </button>
-              ) : (
-                <button className="primary cutscene-start" onClick={() => net.emit('skip')} disabled={!canSkip}>
-                  {canSkip ? 'Begin the game' : 'Waiting for leader…'}
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
+        <CutsceneOverlay
+          ariaLabel="Introduction cut-scene"
+          frames={frames}
+          frame={frame}
+          onFrameChange={setFrame}
+          previousAriaLabel="Previous intro stage"
+          nextAriaLabel="Next intro stage"
+          onComplete={onBegin}
+          completeLabel={canSkip ? 'Begin the game' : 'Waiting for leader…'}
+          completeDisabled={!canSkip}
+          autoAdvance
+          autoAdvanceSeconds={introReadSeconds}
+        />
       )}
       <div className={`card intro-card${cutsceneOpen ? ' card-hidden' : ''}`} aria-hidden={cutsceneOpen}>
         <div className="meta">
           <span className="chapter">Introduction</span>
-          <Timer remaining={remaining} total={view.phaseSeconds} />
+          <span className="fine">No timer during briefing</span>
         </div>
         <h2>{view.title}</h2>
-        {!cutsceneOpen && (
-          <div className="intro-stage">
-            <p className="story intro-story">{frames[frame].text}</p>
-          </div>
-        )}
         <RoleCard role={view.you.role} />
-        {!canSkip && <p className="fine">The leader or CEO can start once everyone is ready.</p>}
+        {!canSkip && <p className="fine">The leader or CEO starts the timer after the brief.</p>}
       </div>
     </>
   );
@@ -519,94 +630,51 @@ function Intro({ view, net, remaining }: { view: View; net: Net; remaining: numb
 
 function Decision({ view, net, remaining }: { view: View; net: Net; remaining: number }) {
   const [pending, setPending] = useState('');
-  const [cutsceneOpen, setCutsceneOpen] = useState(true);
   const [frame, setFrame] = useState(0);
-  const [recapOpen, setRecapOpen] = useState(false);
   useEffect(() => {
     setPending('');
-    setCutsceneOpen(true);
     setFrame(0);
-    setRecapOpen(false);
-  }, [view.slot, view.node?.title]);
-  useEffect(() => {
-    if (remaining <= 0) {
-      setCutsceneOpen(false);
-      setRecapOpen(false);
-    }
-  }, [remaining]);
+  }, [view.slot]);
   const node = view.node;
   if (!node) return null;
   const captain = view.you.isCaptain;
+  const canStart = view.you.isCaptain || view.you.isLeader;
+  const decisionStarted = view.deadline > 0;
   const maxVotes = Math.max(0, ...node.options.map((o) => o.votes));
   const frames = useMemo(() => cutsceneFrames(node.title, node.scene, node.cutsceneImages), [node.title, node.scene, node.cutsceneImages]);
   const sceneParts = useMemo(() => splitScene(node.scene), [node.scene]);
   const sceneText = stageSceneText(sceneParts, frame, frames.length);
-  const canBack = frame > 0;
-  const canNext = frame < frames.length - 1;
+  const readSeconds = Math.max(2, view.readSeconds ?? 5);
+  const cutsceneFramesWithText = useMemo(
+    () => frames.map((f) => ({ ...f, text: sceneText })),
+    [frames, sceneText],
+  );
   return (
     <>
-      {cutsceneOpen && (
-        <div className="cutscene" role="dialog" aria-modal="true" aria-label="Scene cut-scene">
-          <div className="cutscene-shell">
-            <div className="cutscene-stage">
-              <img src={frames[frame].src} alt={frames[frame].alt} className="cutscene-img" />
-              <div className="cutscene-caption">
-                <b>{frames[frame].caption}</b>
-                <p className="cutscene-stage-text">{sceneText}</p>
-              </div>
-            </div>
-            <div className="cutscene-nav">
-              <button className="ghost" disabled={!canBack} onClick={() => setFrame((f) => Math.max(0, f - 1))} aria-label="Previous cut-scene image">
-                ←
-              </button>
-              <b>{frame + 1} / {frames.length}</b>
-              {canNext ? (
-                <button className="ghost" onClick={() => setFrame((f) => Math.min(frames.length - 1, f + 1))} aria-label="Next cut-scene image">
-                  →
-                </button>
-              ) : (
-                <button className="primary cutscene-start" disabled={remaining <= 0} onClick={() => setCutsceneOpen(false)}>
-                  {remaining <= 0 ? 'Waiting for next scene…' : 'Continue'}
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
+      {!decisionStarted && (
+        <CutsceneOverlay
+          ariaLabel="Scene cut-scene"
+          frames={cutsceneFramesWithText}
+          frame={frame}
+          onFrameChange={setFrame}
+          previousAriaLabel="Previous cut-scene image"
+          nextAriaLabel="Next cut-scene image"
+          onComplete={() => {
+            if (canStart) net.emit('skip');
+          }}
+          completeLabel={canStart ? 'Starting decision…' : 'Waiting for leader…'}
+          autoAdvance
+          autoAdvanceSeconds={readSeconds}
+          autoComplete
+        />
       )}
-      {recapOpen && (
-        <div className="scrim" onClick={() => setRecapOpen(false)}>
-          <div className="sheet recap-sheet" role="dialog" aria-modal="true" aria-label="Scene recap" onClick={(e) => e.stopPropagation()}>
-            <div className="sheet-head">
-              <h2>Scene recap</h2>
-              <button className="ghost" onClick={() => setRecapOpen(false)} aria-label="Close recap">
-                Close
-              </button>
-            </div>
-            <div className="sheet-body recap-body">
-              <img src={frames[0].src} alt={`${node.title} recap image`} className="recap-img" />
-              <p>{node.scene}</p>
-              <p className="fine"><b>Current scene.</b> {node.title}</p>
-            </div>
-          </div>
-        </div>
-      )}
-      <div className={`card${cutsceneOpen || recapOpen ? ' card-hidden' : ''}`} aria-hidden={cutsceneOpen || recapOpen}>
+      <div className={`card${decisionStarted ? '' : ' card-hidden'}`} aria-hidden={!decisionStarted}>
         <div className="meta">
           <span className="chapter">{view.chapter}</span>
-          <Timer remaining={remaining} total={view.phaseSeconds} />
+          {decisionStarted ? <Timer remaining={remaining} total={view.phaseSeconds} /> : <span className="fine">Timer starts after briefing</span>}
         </div>
         <h2>{node.title}</h2>
         {view.aftermath && <p className="aftermath">{view.aftermath}</p>}
-        {!cutsceneOpen && (
-          <>
-            <button className="recap-banner" onClick={() => setRecapOpen(true)}>
-              Open scene recap
-            </button>
-            <div className="intro-stage">
-              <p className="story intro-story">{node.scene}</p>
-            </div>
-          </>
-        )}
 
         {view.hints.length > 0 && (
           <div className="hints">
@@ -617,7 +685,7 @@ function Decision({ view, net, remaining }: { view: View; net: Net; remaining: n
                   <em>only you can see this until you share it</em>
                 </span>
                 <p>{h.text}</p>
-                <button className="ghost pub" disabled={h.published} onClick={() => net.emit('publish', { role: h.from })}>
+                <button className="ghost pub" disabled={!decisionStarted || h.published} onClick={() => net.emit('publish', { role: h.from })}>
                   {h.published ? 'Published to your team ✓' : 'Publish to team'}
                 </button>
               </div>
@@ -635,6 +703,7 @@ function Decision({ view, net, remaining }: { view: View; net: Net; remaining: n
                 <button
                   className={`opt ${selected ? 'sel' : ''} ${o.votes > 0 && o.votes === maxVotes ? 'top' : ''}`}
                   aria-pressed={selected}
+                  disabled={!decisionStarted}
                   onClick={() => (captain ? setPending(o.id) : net.emit('suggest', { optionId: o.id }))}
                 >
                   <span className="otext">{o.label}</span>
@@ -646,7 +715,7 @@ function Decision({ view, net, remaining }: { view: View; net: Net; remaining: n
         </ul>
         {captain ? (
           <div className="actionbar">
-            <button className="primary" disabled={!pending} onClick={() => net.emit('choose', { optionId: pending })}>
+            <button className="primary" disabled={!decisionStarted || !pending} onClick={() => net.emit('choose', { optionId: pending })}>
               Commit the team to this move
             </button>
           </div>

@@ -13,6 +13,7 @@
     "lint:story": "tsx server/lint-story.ts",
     "sim": "tsx server/sim.ts",
     "test:feed": "tsx server/test-feed.ts",
+    "test:workflow": "tsx server/test-workflow.ts",
     "typecheck": "tsc --noEmit",
     "loadtest": "tsx server/loadtest.ts",
     "demo:docs": "vite build --mode demo && node -e \"require('fs').copyFileSync('dist-demo/index.html','docs/index.html')\""

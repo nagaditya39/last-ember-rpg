@@ -216,11 +216,15 @@ input {
   box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow-y: auto;
 }
 .cutscene-stage {
-  position: relative;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cutscene-media {
+  position: relative;
 }
 .cutscene-img {
   display: block;
@@ -231,9 +235,9 @@ input {
 .cutscene-caption {
   position: absolute;
   inset: auto 0 0;
-  padding: 12px 14px;
+  padding: 12px 14px 14px;
   color: #fffaf0;
-  background: linear-gradient(to top, rgba(20, 12, 4, 0.88), rgba(20, 12, 4, 0.62) 55%, rgba(20, 12, 4, 0));
+  background: linear-gradient(to top, rgba(20, 12, 4, 0.9), rgba(20, 12, 4, 0.66) 55%, rgba(20, 12, 4, 0));
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 .cutscene-caption b {
@@ -242,25 +246,62 @@ input {
 }
 .cutscene-stage-text {
   margin: 6px 0 0;
-  font-size: 0.98rem;
-  line-height: 1.45;
+  font-size: 0.94rem;
+  line-height: 1.4;
   color: inherit;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
-.cutscene-nav {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 10px;
-  padding: 12px;
+.cutscene-progress {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.82rem;
+  color: #fffaf0;
+  background: rgba(20, 12, 4, 0.6);
+  border: 1px solid rgba(255, 250, 240, 0.35);
+  border-radius: 999px;
+  padding: 3px 10px;
 }
-.cutscene-nav b {
+.cutscene-advance {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  font-size: 0.8rem;
+  color: #fffaf0;
+  background: rgba(20, 12, 4, 0.6);
+  border: 1px solid rgba(255, 250, 240, 0.35);
+  border-radius: 999px;
+  padding: 3px 10px;
   font-variant-numeric: tabular-nums;
 }
-.cutscene-nav button {
-  width: 100%;
+.cutscene-nav {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 10px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
 }
-.cutscene-start {
-  margin-top: 0;
+.cutscene-nav-btn {
+  min-height: 46px;
+  font-weight: 700;
+  font-size: 0.96rem;
+}
+.cutscene-complete {
+  position: static;
+  width: calc(100% - 20px);
+  margin: 0 10px 10px;
+  white-space: normal;
+  z-index: 3;
 }
 
 .intro-card .chapter {
@@ -361,9 +402,14 @@ button { min-height: 44px; touch-action: manipulation; }
   .msg { max-width: 88%; }
   .cutscene { padding: 0; }
   .cutscene-shell { width: 100%; min-height: 100dvh; border-radius: 0; border: 0; }
-  .cutscene-img { aspect-ratio: 3 / 4; max-height: calc(100dvh - 140px); }
+  .cutscene-img { aspect-ratio: 3 / 4; max-height: calc(100dvh - 220px); }
   .cutscene-caption { font-size: 0.96rem; }
-  .cutscene-nav { padding: 10px max(12px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+  .cutscene-complete {
+    width: calc(100% - 16px);
+    margin: 8px;
+    margin-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    font-size: 0.95rem;
+  }
   .tabbar {
     display: grid; grid-template-columns: 1fr 1fr; background: var(--panel); border-top: 1px solid var(--line);
     padding-bottom: env(safe-area-inset-bottom, 0px);

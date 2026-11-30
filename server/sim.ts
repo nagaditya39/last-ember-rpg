@@ -26,6 +26,10 @@ function play(teamSize: number, skill: number): { ending: string; decisions: num
   let guard = 0;
   while (team.phase === 'decision' && guard++ < 30) {
     const captain = ids.find((id) => (views.get(id) as any).you.isCaptain)!;
+    if (team.deadline === 0) {
+      team.handle(captain, 'skip', {});
+      if (team.phase !== 'decision') break;
+    }
     // every view must hold all four hints in total, and never expose secrets
     const hintRoles = new Set<string>();
     for (const id of ids) {

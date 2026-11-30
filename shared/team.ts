@@ -107,6 +107,7 @@ export class Team {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private introTimer: ReturnType<typeof setTimeout> | undefined;
   private botTimers: ReturnType<typeof setTimeout>[] = [];
+  private decisionPendingStart = false;
 
   constructor(
     private story: Story,
@@ -196,7 +197,9 @@ export class Team {
       case 'start':
         return pid === this.leaderId ? this.start(pid, typeof payload?.captain === 'boolean' ? payload.captain : undefined) : undefined;
       case 'skip':
-        if (this.phase === 'intro' && (pid === this.captainId || pid === this.leaderId)) this.beginJourney();
+        if (pid !== this.captainId && pid !== this.leaderId) return;
+        if (this.phase === 'intro') this.beginJourney();
+        else if (this.phase === 'decision' && this.decisionPendingStart) this.startDecisionTimer();
         return;
       case 'bots':
         return pid === this.leaderId ? this.addBots(Number(payload?.count ?? 4)) : undefined;
@@ -287,9 +290,10 @@ export class Team {
     });
     this.assignHints();
     this.phase = 'intro';
-    this.phaseSeconds = this.opts.introSeconds;
-    this.deadline = Date.now() + this.opts.introSeconds * 1000;
-    this.introTimer = setTimeout(() => this.beginJourney(), this.opts.introSeconds * 1000);
+    this.phaseSeconds = 0;
+    this.deadline = 0;
+    this.decisionPendingStart = false;
+    clearTimeout(this.introTimer);
     this.system('Roles have been drawn. Read your role card.');
     this.broadcast();
   }
@@ -322,6 +326,9 @@ export class Team {
   private beginJourney() {
     if (this.phase !== 'intro') return;
     clearTimeout(this.introTimer);
+    this.deadline = 0;
+    this.phaseSeconds = 0;
+    this.decisionPendingStart = false;
     this.nodeId = this.story.start;
     this.slot = 1;
     this.enterNode();
@@ -337,6 +344,18 @@ export class Team {
     );
     this.suggestions.clear();
     this.phaseSeconds = this.opts.decisionSeconds;
+    this.deadline = 0;
+    this.decisionPendingStart = true;
+    clearTimeout(this.timer);
+    this.botTimers.forEach(clearTimeout);
+    this.botTimers = [];
+    this.broadcast();
+  }
+
+  private startDecisionTimer() {
+    if (this.phase !== 'decision' || !this.decisionPendingStart) return;
+    const node = this.story.nodes[this.nodeId];
+    this.decisionPendingStart = false;
     this.deadline = Date.now() + this.opts.decisionSeconds * 1000;
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.timeout(), this.opts.decisionSeconds * 1000);
@@ -345,7 +364,7 @@ export class Team {
   }
 
   private suggest(p: Player, optionId: string) {
-    if (this.phase !== 'decision' || p.id === this.captainId) return;
+    if (this.phase !== 'decision' || this.decisionPendingStart || p.id === this.captainId) return;
     if (!this.order.includes(optionId)) return;
     if (this.suggestions.get(p.id) === optionId) this.suggestions.delete(p.id);
     else this.suggestions.set(p.id, optionId);
@@ -379,7 +398,7 @@ export class Team {
   }
 
   choose(pid: string, optionId: string, auto: boolean) {
-    if (this.phase !== 'decision') return;
+    if (this.phase !== 'decision' || this.decisionPendingStart) return;
     if (!auto && pid !== this.captainId) return;
     const node = this.story.nodes[this.nodeId];
     const opt = node.options.find((o) => o.id === optionId);
@@ -399,7 +418,9 @@ export class Team {
     if (next.startsWith('end_')) {
       this.endingId = next;
       this.phase = 'ending';
+      this.phaseSeconds = 0;
       this.deadline = 0;
+      this.decisionPendingStart = false;
       this.system(`The game ends: ${this.story.endings[next].title}.`);
       this.broadcast();
       return;
@@ -467,6 +488,7 @@ export class Team {
       serverNow: Date.now(),
       deadline: this.deadline,
       phaseSeconds: this.phaseSeconds,
+      readSeconds: this.opts.introSeconds,
       title: this.story.title,
       goal: this.story.goal,
       intro: this.story.intro,
