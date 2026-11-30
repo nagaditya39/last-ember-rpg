@@ -531,13 +531,16 @@ function CutsceneOverlay({
     const totalMs = Math.max(2, totalDurationSeconds) * 1000;
     const perFrameMs = totalMs / Math.max(1, frames.length);
     const started = Date.now();
+    let autoStep = 0;
     setAdvanceLeftMs(totalMs);
     const t = setInterval(() => {
       const elapsed = Date.now() - started;
       const left = Math.max(0, totalMs - elapsed);
       setAdvanceLeftMs(left);
-      const scheduledFrame = Math.min(frames.length - 1, Math.floor(elapsed / perFrameMs));
-      if (scheduledFrame > frameRef.current) onFrameChangeRef.current(scheduledFrame);
+      if (autoStep < frames.length - 1 && elapsed >= (autoStep + 1) * perFrameMs) {
+        autoStep += 1;
+        if (frameRef.current < frames.length - 1) onFrameChangeRef.current(frameRef.current + 1);
+      }
       if (left > 0) return;
       clearInterval(t);
       if (autoComplete) onCompleteRef.current();
