@@ -615,7 +615,7 @@ function CutsceneOverlay({
               Next →
             </button>
           </div>
-          {!canNext && (!autoAdvance || !autoComplete) && (
+          {!canNext && (
             <button className="primary cutscene-complete" onClick={onComplete} disabled={completeDisabled || !completeArmed}>
               {completeLabel}
             </button>
