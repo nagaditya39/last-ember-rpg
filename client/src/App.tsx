@@ -662,10 +662,10 @@ function Decision({ view, net, remaining }: { view: View; net: Net; remaining: n
           onComplete={() => {
             if (canStart) net.emit('skip');
           }}
-          completeLabel={canStart ? 'Starting decision…' : 'Waiting for leader…'}
+          completeLabel={canStart ? 'Start decision now' : 'Waiting for leader…'}
+          completeDisabled={!canStart}
           autoAdvance
           autoAdvanceSeconds={readSeconds}
-          autoComplete
         />
       )}
       <div className={`card${decisionStarted ? '' : ' card-hidden'}`} aria-hidden={!decisionStarted}>
