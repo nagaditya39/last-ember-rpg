@@ -537,6 +537,8 @@ function Decision({ view, net, remaining }: { view: View; net: Net; remaining: n
   const captain = view.you.isCaptain;
   const maxVotes = Math.max(0, ...node.options.map((o) => o.votes));
   const frames = useMemo(() => cutsceneFrames(node.title, node.scene, node.cutsceneImages), [node.title, node.scene, node.cutsceneImages]);
+  const sceneParts = useMemo(() => splitScene(node.scene), [node.scene]);
+  const sceneText = stageSceneText(sceneParts, frame, frames.length);
   const canBack = frame > 0;
   const canNext = frame < frames.length - 1;
   return (
@@ -547,6 +549,7 @@ function Decision({ view, net, remaining }: { view: View; net: Net; remaining: n
             <div className="cutscene-stage">
               <img src={frames[frame].src} alt={frames[frame].alt} className="cutscene-img" />
               <div className="cutscene-caption">{frames[frame].caption}</div>
+              <p className="story intro-story">{sceneText}</p>
             </div>
             <div className="cutscene-nav">
               <button className="ghost" disabled={!canBack} onClick={() => setFrame((f) => Math.max(0, f - 1))} aria-label="Previous cut-scene image">
