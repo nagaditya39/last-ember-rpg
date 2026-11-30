@@ -85,6 +85,9 @@ p { margin: 0 0 0.9rem; }
 .card {
   background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; box-shadow: var(--shadow);
 }
+.card-hidden {
+  visibility: hidden;
+}
 .story { font-size: 1.08rem; line-height: 1.65; }
 .aftermath { color: var(--gold); font-style: italic; border-left: 3px solid var(--gold); padding-left: 10px; }
 .fine { color: var(--muted); font-size: 0.92rem; line-height: 1.5; margin-top: 0.6rem; }
@@ -216,21 +219,32 @@ input {
   overflow: hidden;
 }
 .cutscene-stage {
-  display: flex;
-  flex-direction: column;
+  position: relative;
   min-height: 0;
 }
 .cutscene-img {
+  display: block;
   width: 100%;
   aspect-ratio: 3 / 4;
   object-fit: cover;
-  border-bottom: 1px solid var(--line);
 }
 .cutscene-caption {
+  position: absolute;
+  inset: auto 0 0;
   padding: 12px 14px;
-  background: var(--panel-2);
-  border-bottom: 1px solid var(--line);
+  color: #fffaf0;
+  background: linear-gradient(to top, rgba(20, 12, 4, 0.88), rgba(20, 12, 4, 0.62) 55%, rgba(20, 12, 4, 0));
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.cutscene-caption b {
+  display: block;
   font-weight: 700;
+}
+.cutscene-stage-text {
+  margin: 6px 0 0;
+  font-size: 0.98rem;
+  line-height: 1.45;
+  color: inherit;
 }
 .cutscene-nav {
   display: grid;

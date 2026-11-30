@@ -476,8 +476,10 @@ function Intro({ view, net, remaining }: { view: View; net: Net; remaining: numb
           <div className="cutscene-shell">
             <div className="cutscene-stage">
               <img src={frames[frame].src} alt={frames[frame].alt} className="cutscene-img" />
-              <div className="cutscene-caption">{frames[frame].caption}</div>
-              <p className="story intro-story">{frames[frame].text}</p>
+              <div className="cutscene-caption">
+                <b>{frames[frame].caption}</b>
+                <p className="cutscene-stage-text">{frames[frame].text}</p>
+              </div>
             </div>
             <div className="cutscene-nav">
               <button className="ghost" disabled={!canBack} onClick={() => setFrame((f) => Math.max(0, f - 1))} aria-label="Previous intro stage">
@@ -497,7 +499,7 @@ function Intro({ view, net, remaining }: { view: View; net: Net; remaining: numb
           </div>
         </div>
       )}
-      <div className="card intro-card">
+      <div className={`card intro-card${cutsceneOpen ? ' card-hidden' : ''}`} aria-hidden={cutsceneOpen}>
         <div className="meta">
           <span className="chapter">Introduction</span>
           <Timer remaining={remaining} total={view.phaseSeconds} />
@@ -548,8 +550,10 @@ function Decision({ view, net, remaining }: { view: View; net: Net; remaining: n
           <div className="cutscene-shell">
             <div className="cutscene-stage">
               <img src={frames[frame].src} alt={frames[frame].alt} className="cutscene-img" />
-              <div className="cutscene-caption">{frames[frame].caption}</div>
-              <p className="story intro-story">{sceneText}</p>
+              <div className="cutscene-caption">
+                <b>{frames[frame].caption}</b>
+                <p className="cutscene-stage-text">{sceneText}</p>
+              </div>
             </div>
             <div className="cutscene-nav">
               <button className="ghost" disabled={!canBack} onClick={() => setFrame((f) => Math.max(0, f - 1))} aria-label="Previous cut-scene image">
@@ -586,7 +590,7 @@ function Decision({ view, net, remaining }: { view: View; net: Net; remaining: n
           </div>
         </div>
       )}
-      <div className="card">
+      <div className={`card${cutsceneOpen || recapOpen ? ' card-hidden' : ''}`} aria-hidden={cutsceneOpen || recapOpen}>
         <div className="meta">
           <span className="chapter">{view.chapter}</span>
           <Timer remaining={remaining} total={view.phaseSeconds} />
