@@ -4,26 +4,26 @@ export type Role = 'captain' | HintRoleKey;
 export const HINT_ROLES: HintRoleKey[] = ['seer', 'scout', 'scholar', 'empath'];
 
 export const ROLE_LABEL: Record<Role, string> = {
-  captain: 'CEO',
-  seer: 'Product Lead',
-  scout: 'CTO',
-  scholar: 'Quality Lead',
-  empath: 'Customer Lead',
+  captain: 'Decision Lead',
+  seer: 'Strategy Lead',
+  scout: 'Operations Lead',
+  scholar: 'Risk & Quality Lead',
+  empath: 'Stakeholder Lead',
 };
 
 export const ROLE_ICON: Record<Role, string> = {
   captain: '👔',
   seer: '🧭',
-  scout: '💻',
+  scout: '🛠️',
   scholar: '📋',
   empath: '🤝',
 };
 
 export const HINT_TITLE: Record<HintRoleKey, string> = {
-  seer: "The Product Lead’s outlook",
-  scout: "The CTO’s technical read",
-  scholar: "The Quality Lead’s record",
-  empath: "The Customer Lead’s feedback",
+  seer: "The Strategy Lead’s outlook",
+  scout: "The Operations Lead’s delivery read",
+  scholar: "The Risk & Quality Lead’s record",
+  empath: "The Stakeholder Lead’s feedback",
 };
 
 /**

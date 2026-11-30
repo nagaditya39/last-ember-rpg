@@ -47,11 +47,11 @@ function savedName(): string {
 }
 
 const ROLE_BLURB: Record<Role, string> = {
-  captain: "You are the CEO. You make the final team decision. You do not see private clues, so ask your leads to publish them first.",
-  seer: 'You spot what is coming next: market, customer, and policy signals. Publish your clue and weigh what others share.',
-  scout: 'You know what the systems and test cells can really handle. Publish your clue and weigh what others share.',
-  scholar: 'You know the quality records, rules, and past lessons. Publish your clue and weigh what others share.',
-  empath: 'You understand what customers and colleagues care about most. Publish your clue and weigh what others share.',
+  captain: 'You are the Decision Lead. You make the final team decision. You do not see private clues, so ask other leads to publish what they know.',
+  seer: 'You track what is coming next: adoption signals, stakeholder pressure, and policy shifts. Publish your clue and weigh what others share.',
+  scout: 'You know what the platform and operations systems can reliably support. Publish your clue and weigh what others share.',
+  scholar: 'You hold the assurance record, controls, and lessons from past rollouts. Publish your clue and weigh what others share.',
+  empath: 'You understand stakeholder trust, communication risk, and adoption concerns. Publish your clue and weigh what others share.',
 };
 
 const CUTSCENE_BEATS = [
@@ -59,7 +59,7 @@ const CUTSCENE_BEATS = [
   { stage: 'Stage 2 · Signal', caption: 'A new signal changes the mood.' },
   { stage: 'Stage 3 · Pressure', caption: 'Limits and trade-offs are clear.' },
   { stage: 'Stage 4 · Stakes', caption: 'Risks grow for every role.' },
-  { stage: 'Stage 5 · Decision', caption: 'The CEO must choose now.' },
+  { stage: 'Stage 5 · Decision', caption: 'The Decision Lead must choose now.' },
 ];
 
 const INTRO_BEATS = [
@@ -87,10 +87,13 @@ function splitScene(scene: string): string[] {
 }
 
 function stageSceneText(parts: string[], frame: number, total: number): string {
-  const perFrame = Math.max(1, Math.ceil(parts.length / Math.max(1, total)));
-  const start = Math.min(parts.length - 1, frame * perFrame);
-  const end = Math.min(parts.length, start + perFrame);
-  return parts.slice(start, end).join(' ').trim();
+  if (!parts.length) return '';
+  const safeTotal = Math.max(1, total);
+  const start = Math.floor((frame / safeTotal) * parts.length);
+  const end = Math.floor(((frame + 1) / safeTotal) * parts.length);
+  const from = Math.min(parts.length, start);
+  const to = Math.max(from + 1, Math.min(parts.length, end));
+  return parts.slice(from, to).join(' ').trim();
 }
 
 function imageForFrame(images: string[] | undefined, frame: number): string | undefined {
@@ -315,8 +318,8 @@ function Welcome({ onConnect, error, connecting, onHelp }: { onConnect: (n: stri
         <div className="flame big" aria-hidden>🌉</div>
         <h1>Project Bridgeline</h1>
         <p className="lead">
-          A team simulation that takes about 20 minutes. One player is the CEO and makes the final choice each round. The other four are leads
-          (Product, CTO, Quality, Customer) who each get a private clue and can publish it to the team.
+          A team simulation that takes about 20 minutes. One player is the Decision Lead and makes the final choice each round. The other four are
+          Strategy, Operations, Risk &amp; Quality, and Stakeholder leads who each get a private clue and can publish it to the team.
         </p>
         <label className="field">
           <span>Your name</span>
@@ -401,7 +404,7 @@ function Lobby({ view, net }: { view: View; net: Net }) {
               <span>Your role:</span>
               {(['random', 'captain', 'lead'] as const).map((k) => (
                 <button key={k} role="radio" aria-checked={pref === k} className={pref === k ? 'on' : ''} onClick={() => setPref(k)}>
-                  {k === 'random' ? 'Random' : k === 'captain' ? 'CEO' : 'Lead'}
+                  {k === 'random' ? 'Random' : k === 'captain' ? 'Decision Lead' : 'Lead'}
                 </button>
               ))}
             </div>
@@ -477,6 +480,7 @@ function CutsceneOverlay({
   autoAdvance = false,
   autoAdvanceSeconds = 5,
   autoComplete = false,
+  totalDurationSeconds,
 }: {
   ariaLabel: string;
   frames: CutsceneFrame[];
@@ -490,11 +494,24 @@ function CutsceneOverlay({
   autoAdvance?: boolean;
   autoAdvanceSeconds?: number;
   autoComplete?: boolean;
+  totalDurationSeconds?: number;
 }) {
   const canBack = frame > 0;
   const canNext = frame < frames.length - 1;
   const [completeArmed, setCompleteArmed] = useState(false);
   const [advanceLeftMs, setAdvanceLeftMs] = useState(Math.max(2, autoAdvanceSeconds) * 1000);
+  const frameRef = useRef(frame);
+  const onFrameChangeRef = useRef(onFrameChange);
+  const onCompleteRef = useRef(onComplete);
+
+  useEffect(() => {
+    frameRef.current = frame;
+  }, [frame]);
+
+  useEffect(() => {
+    onFrameChangeRef.current = onFrameChange;
+    onCompleteRef.current = onComplete;
+  }, [onFrameChange, onComplete]);
 
   useEffect(() => {
     if (canNext) {
@@ -510,7 +527,26 @@ function CutsceneOverlay({
   }, [autoAdvance, canNext, frame]);
 
   useEffect(() => {
-    if (!autoAdvance) return;
+    if (!autoAdvance || !totalDurationSeconds) return;
+    const totalMs = Math.max(2, totalDurationSeconds) * 1000;
+    const perFrameMs = totalMs / Math.max(1, frames.length);
+    const started = Date.now();
+    setAdvanceLeftMs(totalMs);
+    const t = setInterval(() => {
+      const elapsed = Date.now() - started;
+      const left = Math.max(0, totalMs - elapsed);
+      setAdvanceLeftMs(left);
+      const scheduledFrame = Math.min(frames.length - 1, Math.floor(elapsed / perFrameMs));
+      if (scheduledFrame > frameRef.current) onFrameChangeRef.current(scheduledFrame);
+      if (left > 0) return;
+      clearInterval(t);
+      if (autoComplete) onCompleteRef.current();
+    }, 200);
+    return () => clearInterval(t);
+  }, [autoAdvance, autoComplete, totalDurationSeconds, frames.length]);
+
+  useEffect(() => {
+    if (!autoAdvance || totalDurationSeconds) return;
     const durationMs = Math.max(2, autoAdvanceSeconds) * 1000;
     const started = Date.now();
     setAdvanceLeftMs(durationMs);
@@ -523,7 +559,7 @@ function CutsceneOverlay({
       else if (autoComplete) onComplete();
     }, 200);
     return () => clearInterval(t);
-  }, [autoAdvance, autoAdvanceSeconds, autoComplete, canNext, frame, frames.length]);
+  }, [autoAdvance, autoAdvanceSeconds, autoComplete, canNext, frame, frames.length, totalDurationSeconds]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -552,7 +588,10 @@ function CutsceneOverlay({
             </div>
             <b className="cutscene-progress">{frame + 1} / {frames.length}</b>
             {autoAdvance && (
-              <span className="cutscene-advance">Next in {Math.max(1, Math.ceil(advanceLeftMs / 1000))}s</span>
+              <span className="cutscene-advance">
+                {totalDurationSeconds ? 'Scene ends in ' : 'Next in '}
+                {Math.max(1, Math.ceil(advanceLeftMs / 1000))}s
+              </span>
             )}
           </div>
           <div className="cutscene-nav" aria-label="Cut-scene navigation">
@@ -593,7 +632,6 @@ function Intro({ view, net }: { view: View; net: Net }) {
     setCutsceneOpen(true);
   }, [view.title, view.goal, view.intro]);
   const frames = useMemo(() => introFrames(view.title, view.intro, view.goal, view.introImages), [view.title, view.intro, view.goal, view.introImages]);
-  const introReadSeconds = Math.max(2, view.readSeconds ?? 5);
   const onBegin = () => {
     setCutsceneOpen(false);
     if (canSkip) net.emit('skip');
@@ -612,7 +650,7 @@ function Intro({ view, net }: { view: View; net: Net }) {
           completeLabel={canSkip ? 'Begin the game' : 'Waiting for leader…'}
           completeDisabled={!canSkip}
           autoAdvance
-          autoAdvanceSeconds={introReadSeconds}
+          totalDurationSeconds={25}
         />
       )}
       <div className={`card intro-card${cutsceneOpen ? ' card-hidden' : ''}`} aria-hidden={cutsceneOpen}>
@@ -622,7 +660,7 @@ function Intro({ view, net }: { view: View; net: Net }) {
         </div>
         <h2>{view.title}</h2>
         <RoleCard role={view.you.role} />
-        {!canSkip && <p className="fine">The leader or CEO starts the timer after the brief.</p>}
+        {!canSkip && <p className="fine">The team leader or Decision Lead starts the timer after the brief.</p>}
       </div>
     </>
   );
@@ -665,7 +703,8 @@ function Decision({ view, net, remaining }: { view: View; net: Net; remaining: n
           completeLabel={canStart ? 'Start decision now' : 'Waiting for leader…'}
           completeDisabled={!canStart}
           autoAdvance
-          autoAdvanceSeconds={readSeconds}
+          autoComplete
+          totalDurationSeconds={25}
         />
       )}
       <div className={`card${decisionStarted ? '' : ' card-hidden'}`} aria-hidden={!decisionStarted}>
@@ -692,9 +731,9 @@ function Decision({ view, net, remaining }: { view: View; net: Net; remaining: n
             ))}
           </div>
         )}
-        {captain && view.hints.length === 0 && <p className="fine">You are the CEO: ask your leads to share their clues, then decide.</p>}
+        {captain && view.hints.length === 0 && <p className="fine">You are the Decision Lead: ask your leads to share their clues, then decide.</p>}
 
-        <h3>{captain ? 'Choose the next move' : 'Recommend a move to the CEO'}</h3>
+        <h3>{captain ? 'Choose the next move' : 'Recommend a move to the Decision Lead'}</h3>
         <ul className="options">
           {node.options.map((o) => {
             const selected = captain ? pending === o.id : o.mine;
@@ -720,7 +759,7 @@ function Decision({ view, net, remaining }: { view: View; net: Net; remaining: n
             </button>
           </div>
         ) : (
-          <p className="fine">The CEO decides. If time runs out, the most suggested option is chosen.</p>
+          <p className="fine">The Decision Lead decides. If time runs out, the most suggested option is chosen.</p>
         )}
       </div>
     </>

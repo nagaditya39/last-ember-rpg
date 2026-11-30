@@ -17,7 +17,7 @@ export const FAQ: FaqGroup[] = [
     items: [
       {
         q: 'What is this game?',
-        a: 'This is a 20-minute team simulation. Your team makes up to ten choices. One player is the CEO and makes the final choice each round. The other four are leads (Product, CTO, Quality, Customer) who each see a private clue.',
+        a: 'This is a 20-minute team simulation. Your team makes up to ten choices. One player is the Decision Lead and makes the final choice each round. The other four are leads (Strategy, Operations, Risk & Quality, Stakeholder) who each see a private clue.',
       },
       {
         q: 'How do I join my team?',
@@ -41,12 +41,12 @@ export const FAQ: FaqGroup[] = [
     title: 'Playing',
     items: [
       {
-        q: 'What do I do as a lead (Product, CTO, Quality, or Customer)?',
-        a: 'Read your private clue each round. Tap Publish to team to share it in the Team tab, or read it out on your call. Read what others share, then tap the option you recommend. You can change your recommendation before the CEO commits.',
+        q: 'What do I do as a lead (Strategy, Operations, Risk & Quality, or Stakeholder)?',
+        a: 'Read your private clue each round. Tap Publish to team to share it in the Team tab, or read it out on your call. Read what others share, then tap the option you recommend. You can change your recommendation before the Decision Lead commits.',
       },
       {
-        q: 'What do I do as the CEO?',
-        a: 'You do not get private clues, so ask leads to share theirs. When ready, pick an option and commit it. Only the CEO can make the final choice.',
+        q: 'What do I do as the Decision Lead?',
+        a: 'You do not get private clues, so ask leads to share theirs. When ready, pick an option and commit it. Only the Decision Lead can make the final choice.',
       },
       {
         q: 'Who can see my clue?',
@@ -78,8 +78,8 @@ export const FAQ: FaqGroup[] = [
         a: 'Double-check the 4-letter code with your teammate. Teams can have up to 5 people, so a sixth player needs a different team.',
       },
       {
-        q: 'The CEO dropped out',
-        a: 'If the CEO stays disconnected, the game gives CEO to the next connected teammate and notifies everyone in Team. If the original CEO comes back, they rejoin as a lead.',
+        q: 'The Decision Lead dropped out',
+        a: 'If the Decision Lead stays disconnected, the game gives final-decision control to the next connected teammate and notifies everyone in Team. If the original Decision Lead comes back, they rejoin as a lead.',
       },
       {
         q: 'The page looks stuck or the timer froze',
@@ -100,7 +100,7 @@ export const FAQ: FaqGroup[] = [
 /** A short "right now" tip for the current screen, shown at the top of the help sheet. */
 export function tipFor(phase: string, isCaptain: boolean, isLeader: boolean): string {
   if (phase === 'lobby') return isLeader ? 'You created this team. Share the code, wait for everyone, then tap Start.' : 'Wait here until the team leader taps Start. Use Team messages to agree when to begin.';
-  if (phase === 'intro') return 'Read your goal and role card. The game continues automatically, or the CEO can skip ahead.';
+  if (phase === 'intro') return 'Read your goal and role card. The game continues automatically, or the Decision Lead can skip ahead.';
   if (phase === 'decision') return isCaptain ? 'Ask leads to share clues, read what they publish, then choose and commit an option.' : 'Share your clue, read other clues, then recommend an option.';
   if (phase === 'ending') return 'The game is over. Read the summary, then leave the team or start again with a new team.';
   return '';
