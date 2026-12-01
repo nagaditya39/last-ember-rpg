@@ -1,3 +1,5 @@
+﻿> **Archived.** This document describes the previous *Project Bridgeline* story prototype, which was replaced by *Move-In Day*. It is kept for history only and does not match the current code. See the README and dev/Handover - Move-In Day.md.
+
 # AI Dungeon Master RPG — Feasibility & MVP Plan
 
 Nov 21, 2026 · @aditya · Revision 8 (Revisions 4 and 5 are recorded in the handover)

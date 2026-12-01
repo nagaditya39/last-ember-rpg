@@ -1,3 +1,5 @@
+﻿> **Archived.** This document describes the previous *Project Bridgeline* story prototype, which was replaced by *Move-In Day*. It is kept for history only and does not match the current code. See the README and dev/Handover - Move-In Day.md.
+
 # Walkthrough: Project Bridgeline (proof of concept)
 
 A high-level tour of what the prototype does, how it is built, and what is and is not real yet. Written for a quick read before a demo.
@@ -10,9 +12,9 @@ The event runs entirely on phones, with teams meeting anywhere, so there is no t
 
 | | |
 | --- | --- |
-| ![First screen](walkthrough/img/phone-1-welcome.png) | ![FAQ sheet](walkthrough/img/phone-2-faq.png) |
-| ![Lobby feed with meeting messages](walkthrough/img/phone-3-lobby-feed.png) | ![A lead's clue with Publish to team](walkthrough/img/phone-4-lead-clue.png) |
-| ![CEO decision](walkthrough/img/phone-5-ceo.png) | ![Team feed with a published clue](walkthrough/img/phone-6-feed.png) |
+| ![First screen](img/phone-1-welcome.png) | ![FAQ sheet](img/phone-2-faq.png) |
+| ![Lobby feed with meeting messages](img/phone-3-lobby-feed.png) | ![A lead's clue with Publish to team](img/phone-4-lead-clue.png) |
+| ![CEO decision](img/phone-5-ceo.png) | ![Team feed with a published clue](img/phone-6-feed.png) |
 
 Checked on an emulated iPhone 13 with two phones on the real server: create and join by code, a meeting message in the lobby, publishing a clue, the CEO reading it, no text box anywhere in the feed, no sideways scrolling, the Commit button in view, Rejoin after a reload, and a 100-socket load test with preset messages (p95 delay 7 ms on localhost).
 

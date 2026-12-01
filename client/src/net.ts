@@ -1,14 +1,18 @@
 import { io } from 'socket.io-client';
-import { Team } from '../../shared/team';
-import story from '../../shared/story.json';
-import type { Story } from '../../shared/types';
+import { attachDemo } from './demo';
 
 export const IS_DEMO = typeof __DEMO__ !== 'undefined' && __DEMO__;
 
-export interface JoinPayload {
-  name: string;
-  code?: string;
-  token: string;
+export type Role = 'player' | 'board' | 'host';
+
+export interface NetInit {
+  role: Role;
+  /** player: display name */
+  name?: string;
+  /** player: secret per-browser token (never shown to anyone) */
+  token?: string;
+  /** host: the host key */
+  key?: string;
 }
 
 export interface Net {
@@ -17,10 +21,14 @@ export interface Net {
   close(): void;
 }
 
-/** Real mode: a Socket.IO connection to the game server. It re-joins by token after any reconnect. */
-function realNet(join: JoinPayload): Net {
+/** Real mode: a Socket.IO connection. It re-introduces itself after any reconnect, so a lost signal keeps the seat. */
+function realNet(init: NetInit): Net {
   const socket = io({ transports: ['websocket', 'polling'] });
-  socket.on('connect', () => socket.emit('join', join));
+  socket.on('connect', () => {
+    if (init.role === 'player') socket.emit('join', { name: init.name, token: init.token });
+    else if (init.role === 'board') socket.emit('board');
+    else socket.emit('host', { key: init.key });
+  });
   return {
     emit: (ev, p) => socket.emit(ev, p),
     on: (ev, fn) => {
@@ -30,38 +38,6 @@ function realNet(join: JoinPayload): Net {
   };
 }
 
-/**
- * Demo mode: the very same Team engine runs inside the page, with four practice
- * teammates. No server, no network. It is how the single-file preview works.
- */
-function demoNet(join: JoinPayload): Net {
-  const handlers = new Map<string, (p: any) => void>();
-  const fire = (ev: string, p: unknown) => {
-    const fn = handlers.get(ev);
-    if (fn) queueMicrotask(() => fn(JSON.parse(JSON.stringify(p))));
-  };
-  const team = new Team(
-    story as unknown as Story,
-    'DEMO',
-    { send: (pid, ev, p) => (pid === join.token ? fire(ev, p) : undefined) },
-    { decisionSeconds: 75, introSeconds: 25, botSkill: 0.72 },
-  );
-  // let the page register its handlers before the first events fire
-  setTimeout(() => {
-    team.join(join.token, join.name);
-    team.addBots(4);
-    fire('joined', { code: 'DEMO' });
-    team.sendInitial(join.token);
-  }, 0);
-  return {
-    emit: (ev, p) => team.handle(join.token, ev, p),
-    on: (ev, fn) => {
-      handlers.set(ev, fn);
-    },
-    close: () => team.destroy(),
-  };
-}
-
-export function createNet(join: JoinPayload): Net {
-  return IS_DEMO ? demoNet(join) : realNet(join);
+export function createNet(init: NetInit): Net {
+  return IS_DEMO ? attachDemo(init) : realNet(init);
 }

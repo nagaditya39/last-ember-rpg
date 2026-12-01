@@ -1,3 +1,5 @@
+﻿> **Archived.** This document describes the previous *Project Bridgeline* story prototype, which was replaced by *Move-In Day*. It is kept for history only and does not match the current code. See the README and dev/Handover - Move-In Day.md.
+
 # Handover — AI Dungeon Master RPG
 
 Nov 21, 2026 · @aditya · Revision 8
@@ -178,7 +180,7 @@ Full detail, including the story schema, art plan and file-by-file changes, is t
 
 ## Open questions
 
-- Revision 8, decided by Claude when you left the choice to me (change any time): (1) "Meet in 2 / 3 / 5 min" stays lobby-only, because a pause during play would make a 20-minute event run unpredictably long across about 20 teams; teams that need a longer talk should agree it in the lobby. (2) The 10-decision game stays as built; the six-decision redesign from Revision 7 is parked. (3) The roles stay CEO, Product Lead, CTO, Quality Lead and Customer Lead. Still open: what `HELP_CONTACT` should say on the day.
+- Revision 8: "Meet in 2 / 3 / 5 min" only works in the lobby, because the 90-second decision timer runs live and cannot wait 5 minutes. Do you want that, or a team pause during the game (for example the CEO can call one 3-minute huddle per game)? Do you want to keep the 10-decision game as built, or move to six longer decisions with a timed discussion phase? What should `HELP_CONTACT` say on the day? Are CEO, Product Lead, CTO, Quality Lead and Customer Lead the five roles you want?
 
 - Revision 6: do you confirm R1-R8? (Teams will sit together, so that question is answered.)
 - Revision 7: do you confirm H1-H9, above all H2 and H3 (six decisions and how the bands scale), H4 (about 20 minutes versus longer) and H7 (stations)?
@@ -205,7 +207,6 @@ Full detail, including the story schema, art plan and file-by-file changes, is t
 
 | Date | Change |
 | --- | --- |
-| 2026-11-21 | Revision 8 defaults chosen by Claude (lobby-only meeting messages, 10 decisions kept, roles kept) |
 | 2026-11-21 | Revision 8 (built): no free chat, preset messages and Publish to team, roles renamed to CEO / Product Lead / CTO / Quality Lead / Customer Lead, phone-first layout, Help and FAQ sheet, Rejoin and Share invite; Revision 7 in-person parts superseded |
 | 2026-11-21 | Revision 7 (plan only): teams huddle in person; 10 decisions become 6 with more complexity and about 174 s each; no in-app messaging; stations, per-team clocks and a retro huddle; plan, handover, walkthrough and README updated; nothing built yet |
 | 2026-11-21 | Revision 6 (plan only): cut scenes with images, preset messages instead of free chat, recap banner, plain-language story, roles CEO / Product Lead / Lead Dev / QA Lead / Customer Lead; plan, handover, walkthrough and README updated; nothing built yet |

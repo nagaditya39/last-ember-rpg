@@ -1,6 +1,6 @@
 // Public help text. Nothing here is secret, so it is safe to ship in the browser bundle.
 // Edit HELP_CONTACT to tell players where to reach a human on the day.
-export const HELP_CONTACT = 'Message the event organizers in the event channel and share your team code.';
+export const HELP_CONTACT = 'Ask one of the event organizers in the room.';
 
 export interface FaqItem {
   q: string;
@@ -17,23 +17,19 @@ export const FAQ: FaqGroup[] = [
     items: [
       {
         q: 'What is this game?',
-        a: 'This is a 20-minute team simulation. Your team makes up to ten choices. One player is the Decision Lead and makes the final choice each round. The other four are leads (Strategy, Operations, Risk & Quality, Stakeholder) who each see a private clue.',
+        a: 'Move-In Day. The company is moving into a new campus and the access badges got mixed up. Everyone holds the wrong badge. You need one specific badge, and so does everyone else. Swap and help each other until your whole team has the right ones. Then your floor opens.',
       },
       {
-        q: 'How do I join my team?',
-        a: 'Enter your name. If your teammate already made a team, enter their 4-letter code and tap Join team. If no team exists yet, tap Create a new team and share the code. A team can have up to 5 people.',
+        q: 'How do I join?',
+        a: 'Scan the QR code on the big screen, type your name and tap Join. Then wait. The host creates the teams when everyone is in, and your phone shows your team and badges when the game starts.',
       },
       {
-        q: 'We are in different places. Can we still play?',
-        a: 'Yes. The game works on phones, so you can join from anywhere. Everyone should be online at the same time because the game runs live for about 20 minutes. Use quick Team messages to sync, and use your normal call app to talk.',
+        q: 'How long does it take?',
+        a: 'About 30 minutes in total, including the explanation and a short practice round called the Demo. The main game runs about 18 minutes.',
       },
       {
-        q: 'When does the game start?',
-        a: 'The game starts when the team creator taps Start. The lobby has no time limit, so wait until everyone is ready. The next screen shows your role.',
-      },
-      {
-        q: 'What if someone has not turned up?',
-        a: 'You can start with fewer than five people. Clues from missing roles are shared across the leads who are present. The leader can also add practice teammates to fill empty seats.',
+        q: 'What is the Demo?',
+        a: 'A 90 second practice round before the real game. It uses the same screens with only 3 badge colours and no teams. Nothing in it counts. Use it to try sending and accepting a swap.',
       },
     ],
   },
@@ -41,28 +37,28 @@ export const FAQ: FaqGroup[] = [
     title: 'Playing',
     items: [
       {
-        q: 'What do I do as a lead (Strategy, Operations, Risk & Quality, or Stakeholder)?',
-        a: 'Read your private clue each round. Tap Publish to team to share it in the Team tab, or read it out on your call. Read what others share, then tap the option you recommend. You can change your recommendation before the Decision Lead commits.',
+        q: 'What do the three tabs show?',
+        a: 'Me: the badge you hold and the badge you need. Team: your teammates and the badge each of them holds right now. Market: enter the marketplace by saying which badge you hold and which you need. The table lists everyone who did the same, with their badges. Filter it by badge colour or search a name.',
       },
       {
-        q: 'What do I do as the Decision Lead?',
-        a: 'You do not get private clues, so ask leads to share theirs. When ready, pick an option and commit it. Only the Decision Lead can make the final choice.',
+        q: 'How do I swap?',
+        a: 'Find someone in the marketplace and walk over to them. One of you taps Start a swap on the bottom bar and reads out the 4 character code. The other taps Enter a code and types it. They see what they give and get, then tap Confirm. The code stays the same until the swap is done, and expires after 2 minutes if nobody uses it.',
       },
       {
-        q: 'Who can see my clue?',
-        a: 'Only you can see it until you tap Publish to team. After that, your team can read it in the Team tab. The game does not reveal the correct option directly.',
+        q: 'Does the other person have to gain from the swap?',
+        a: 'It depends on the time. For the first 10 minutes, both of you must end up with the badge you need, so only perfect matches work. After that, relaxed swaps start: it is enough if one of you gets the right badge. If you are only helping, the prompt says so. You still get their wrong badge back, and helping people on other teams earns your team Best Neighbour points.',
       },
       {
-        q: 'What happens when the timer runs out?',
-        a: 'The game picks the option with the most lead recommendations. If no one recommended anything, it picks randomly. Watch the timer bar at the top of each decision.',
+        q: 'What is a Master Key?',
+        a: 'Some people end up stuck, for example in a three-way chain no one can see. Partway through the game each team that still has people waiting gets a few Master Keys. Any teammate can tap Use Key next to a stuck teammate on the Team tab to fix them. Their old badge goes to the Spare shelf in the Market, where anyone who needs it can claim it.',
       },
       {
-        q: 'Is there a right answer?',
-        a: 'Some paths end well and some do not. Clues point toward stronger choices, but no single clue gives away the answer. Teams that share and compare clues do best.',
+        q: 'What is Best Neighbour?',
+        a: 'An award for the team that helps other teams most. Each swap that leaves a player from another team with the badge they needed counts for your team. Watch the leaderboard on the big screen.',
       },
       {
-        q: 'What does "Decision 4 of 10" mean?',
-        a: 'A full run has ten decisions. Some routes end early if the team makes a bad turn. At the end, you get a short summary of what mattered most.',
+        q: 'I am done. What now?',
+        a: 'You cannot swap any more because you hold the right badge. Help your team by pointing people to who has what. When every teammate is done your floor opens and the leaderboard shows your place.',
       },
     ],
   },
@@ -70,24 +66,20 @@ export const FAQ: FaqGroup[] = [
     title: 'Something went wrong',
     items: [
       {
-        q: 'My phone locked, lost signal, or I closed the page',
-        a: 'Open the game again in the same browser on the same phone and tap Rejoin team on the first screen. If that does not appear, enter your name and team code and tap Join team. You should get your seat and role back.',
+        q: 'My phone locked or I closed the page',
+        a: 'Open the page again in the same browser. You get your seat, team and badge back automatically.',
       },
       {
-        q: 'It says the team code is wrong or the team is full',
-        a: 'Double-check the 4-letter code with your teammate. Teams can have up to 5 people, so a sixth player needs a different team.',
+        q: 'I joined late and have no badge',
+        a: 'If you join after teams are created you can watch the leaderboard but you cannot play. Tell the host. They can start a new round.',
       },
       {
-        q: 'The Decision Lead dropped out',
-        a: 'If the Decision Lead stays disconnected, the game gives final-decision control to the next connected teammate and notifies everyone in Team. If the original Decision Lead comes back, they rejoin as a lead.',
+        q: 'My swap code stopped working',
+        a: 'A code works once. It also expires after 2 minutes, or if the person who made it started a new swap or swapped with someone else. Wrong codes are counted: after 5 in a row you wait 30 seconds. Ask the other person to tap Start a swap again.',
       },
       {
-        q: 'The page looks stuck or the timer froze',
-        a: 'Check your connection. If you see Reconnecting at the top, wait a few seconds. If it does not clear, reload the page and rejoin your team.',
-      },
-      {
-        q: 'Do I need to install anything?',
-        a: 'No install is needed. It runs in your phone browser. Set auto-lock longer than usual, or keep the screen awake, so the game does not sleep mid-round.',
+        q: 'The page looks stuck',
+        a: 'Check your connection. If you see Reconnecting at the top, wait a few seconds. If it does not clear, reload the page.',
       },
       {
         q: 'I still need help',
@@ -98,10 +90,12 @@ export const FAQ: FaqGroup[] = [
 ];
 
 /** A short "right now" tip for the current screen, shown at the top of the help sheet. */
-export function tipFor(phase: string, isCaptain: boolean, isLeader: boolean): string {
-  if (phase === 'lobby') return isLeader ? 'You created this team. Share the code, wait for everyone, then tap Start.' : 'Wait here until the team leader taps Start. Use Team messages to agree when to begin.';
-  if (phase === 'intro') return 'Read your goal and role card. The game continues automatically, or the Decision Lead can skip ahead.';
-  if (phase === 'decision') return isCaptain ? 'Ask leads to share clues, read what they publish, then choose and commit an option.' : 'Share your clue, read other clues, then recommend an option.';
-  if (phase === 'ending') return 'The game is over. Read the summary, then leave the team or start again with a new team.';
+export function tipFor(phase: string, fixed: boolean, spectator: boolean): string {
+  if (spectator) return 'You joined after teams were made, so you can watch but not play. Follow the leaderboard on the big screen.';
+  if (phase === 'lobby') return 'You are in. Wait here until the host starts the demo or creates the teams.';
+  if (phase === 'demo') return 'This is the practice round. Enter the marketplace, find someone who holds your badge, then swap with a code. Nothing here counts.';
+  if (phase === 'ready') return 'Teams are ready. Find your teammates in the room. The host will start the game soon.';
+  if (phase === 'play') return fixed ? 'You are done. Help your teammates find who holds what.' : 'Enter the marketplace, find someone who holds the badge you need and needs yours, then swap with a code.';
+  if (phase === 'ended') return 'The game is over. Check the big screen for the final standings.';
   return '';
 }

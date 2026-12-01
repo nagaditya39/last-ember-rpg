@@ -1,24 +1,23 @@
 {
-  "name": "dm-rpg",
-  "version": "0.1.0",
+  "name": "move-in-day",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Project Bridgeline - phone-first team decision-game prototype (pre-generated story, no live LLM)",
+  "description": "Move-In Day - a 30 minute, single-room phone game for 160 to 180 people. Swap access badges, help other teams, open your floor.",
   "scripts": {
     "start": "tsx server/index.ts",
     "dev:server": "tsx watch server/index.ts",
     "dev:client": "vite",
     "build": "vite build",
     "build:demo": "vite build --mode demo",
-    "lint:story": "tsx server/lint-story.ts",
+    "test:engine": "tsx server/test-engine.ts",
     "sim": "tsx server/sim.ts",
-    "test:feed": "tsx server/test-feed.ts",
-    "test:workflow": "tsx server/test-workflow.ts",
     "typecheck": "tsc --noEmit",
     "loadtest": "tsx server/loadtest.ts",
     "demo:docs": "vite build --mode demo && node -e \"require('fs').copyFileSync('dist-demo/index.html','docs/index.html')\""
   },
   "dependencies": {
+    "qrcode": "1.5.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "socket.io": "^4.8.1",
@@ -26,6 +25,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "@types/qrcode": "1.5.5",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.0",

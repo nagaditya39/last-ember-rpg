@@ -1,140 +1,103 @@
-# Project Bridgeline (prototype)
+# Move-In Day
 
-Team decision game played on phones: teams of up to 5, one CEO decides, four leads each see a private clue. There is no free-text chat: players tap preset messages and can publish their clue. 10 decisions, 6 alternate endings, 1 true ending, about 20 minutes. **All story text is pre-written in `shared/story.json`; there is no live AI anywhere in this prototype.**
+A 30 minute, single-room phone game for 160 to 180 people, played in teams of 12 to 16.
 
-## The story
+The company is moving into a new campus on Monday and the access badges got mixed up. **Everyone holds the wrong badge.** Each person needs one specific badge, and different people on the same team need different ones. Players swap and help each other, inside their team and across teams. A team opens its floor when every member holds the badge they need.
 
-A corporate decision game set at a fictional company, **Halden Aerospace India**. A small team at the Bengaluru engineering centre must take an internal collaboration platform, **Bridgeline**, from a lab prototype to a company-wide rollout and win the Leadership Review. The decisions cover starting from real user pain, data access, scaling carefully, customer data boundaries, crediting colleagues, owning an incident, working with an internal rival, and answering the ownership question. It is inspired by the general shape of startup-platform stories (a small team, a fast-growing network, rivalry, credit, ethics) but uses no characters, scenes or text from any film or book.
+## How an event runs
 
-The company name is fictional on purpose. It appears only in `title`, `goal` and `intro` in `shared/story.json` (search for "Halden"), so it can be swapped in one edit. Check with your communications team before using a real company name in the text, especially in the failure endings.
+| Time | What happens |
+| --- | --- |
+| 0:00 to 0:03 | Host explains the story and rules. The projector shows `/board` with a QR code |
+| 0:03 to 0:06 | Players scan the QR code, type a name, and wait in the waiting room. The host sees a live head count |
+| about 0:06 | **Demo**: the host taps Start demo. 90 seconds, 3 badge colours, no teams, nothing counts. It teaches the marketplace and the swap code |
+| about 0:08 | Host taps **Create teams**. Every phone shows its floor and teammates |
+| about 0:09 | Host taps **Start the game**. Phones show three tabs: Me, Team, Market |
+| 0:09 to 0:27 | Play. `/board` shows the live leaderboard. Swaps are **strict** for the first 10 minutes and **relaxed** after. Master Keys are released at minute 12 of play |
+| 0:27 to 0:30 | Final standings and the Best Neighbour award |
 
-| Role (internal key) | Shown as | Clue theme |
+## The rules
+
+- There are 10 badges. Each has a colour, a shape and a name, so it works for colour-blind players.
+- Everyone holds one badge and needs a different one.
+- **Strict swaps first, relaxed after 10 minutes.** For the first 10 minutes of play a swap works only if **both** people end up with the badge they need. After that it is enough if **at least one** of them does. Fixed players never swap, so nobody is pushed backwards. The host can change the 10 minutes, or relax early with one button.
+- **The Market is opt-in.** Tap **Enter the marketplace** and say which badge you hold and which you need. The server checks it matches your real badge. Only people who did this appear in the table, with name, team, badge held and badge needed. You can filter by badge colour. A listing disappears after you swap or when you are done.
+- **Swaps use a code, in person.** When you meet someone, one of you taps **Start a swap** and gets a 4 character code. Read it out. The other person taps **Enter a code** and types it, sees what they give and get, and taps **Confirm swap**. The code never changes and works once. It expires after 2 minutes unused, or 45 seconds after it is entered if nobody confirms. After 5 wrong codes in a row a player waits 30 seconds.
+- **Master Keys**: partway through the game (default minute 12) each team still working gets `ceil(unfixed / 3)` keys, at least 1. Any teammate can use one on a stuck teammate from the Team tab. The fixed teammate's old badge goes to the **Spare shelf** in the Market, where anyone who needs it can claim it.
+- **Best Neighbour**: the team with the most cross-team help, meaning swaps that left a player from another team with the badge they needed. Ties go to the team that got there first.
+- Teams are ranked by percent fixed, and finished floors lock into their finishing slot.
+
+## The screens
+
+| Route | For | What it shows |
 | --- | --- | --- |
-| `captain` | CEO | Decides; sees no clues |
-| `seer` | Product Lead | What is coming: market, customer, regulatory signals |
-| `scout` | CTO | What the systems and test cells can really do |
-| `scholar` | Quality Lead | Records, rules and past lessons |
-| `empath` | Customer Lead | What customers and colleagues truly want and fear |
+| `/` | Players | Join, waiting room, then three tabs. **Me**: the badge you hold and the one you need. **Team**: every teammate and the badge they hold now. **Market**: a live table of everyone not done, with name, team, badge held and badge needed. Filter by badge colour or search a name |
+| `/board` | Projector | QR code and head count before the game. Live leaderboard with progress, finishing slots, the Best Neighbour tag and a ticker during play |
+| `/host?key=...` | Host | Demo, create teams, start, release Master Keys, mark someone absent, end, new game |
 
-Chapters: The Prototype (D1-D3), The Scale-Up (D4-D6), The Trust Test (D7-D9), The Leadership Review (D10). To retheme again, change `shared/story.json`, the role names in `shared/types.ts`, the bot wording in `shared/team.ts` and the copy in `client/src/App.tsx`. Keep the node ids (`d1`-`d3`, `m4`-`m10`, `dr_a`-`dr_c`, `end_alt1`-`end_alt6`, `end_true`) because the linter and engine rely on them.
-
-## Built for phones (Revision 8)
-
-The event is played entirely on phones, with teams meeting anywhere and nobody on site to help.
-
-- **No typing.** There is no free-text chat. The Team tab is a read-only feed, and players add to it only by tapping:
-  - **Preset messages** (`shared/presets.ts`): "Meet in 2 / 3 / 5 min", "I am here" (lobby only, to agree a time to meet) and "Discuss now", "Share your clues", "Not sure yet", "I agree", "Need a minute" (in the game). The server accepts only a preset id, so no free text ever reaches it except player names. Edit the wording in that one file.
-  - **Publish to team**: a button on each lead's private clue. It posts that clue to the feed, once per decision. Clues stay private until published.
-- **Layout.** Game and Team tabs sit at the bottom of the screen, with an unread badge on Team. The CEO's Commit button stays pinned above the tabs. Buttons are thumb-sized, and the page respects the notch and home bar. On a larger screen the game and feed sit side by side.
-- **Help and FAQ.** A **? Help** button is in the header on every screen, and "New here? Read the FAQ" is on the first screen. The sheet opens with a tip for the current moment, then questions grouped as getting started, playing and something went wrong. Edit `client/src/faq.ts`; set `HELP_CONTACT` there to say where players reach a human on the day.
-- **Joining.** The lobby has a **Share invite** button. After a reload or lost signal, the first screen shows **Rejoin team XXXX** and the player gets the same seat back.
-- **Testing several players on one computer.** Each browser has one player id. Open `?seat=1`, `?seat=2` and so on in separate tabs.
-- **Meeting times.** "Meet in N min" only works before the game starts, because the decision timer runs live. See the handover for the open question.
-
-## Planned changes (Revisions 6 and 7, not built yet)
-
-*Revision 8 supersedes the in-person parts of Revision 7 (huddle, stations). It keeps Revision 7's "no free-text chat" and replaces the Revision 6 preset feed with the one described above. The roles are now CEO, Product Lead, CTO, Quality Lead and Customer Lead. See the handover.*
-
-
-The sections below describe the prototype as it works today. Two revisions are planned but not built. Revision 6:
-
-- Each scene is shown as a 3-panel cut scene (picture plus a short caption) instead of a paragraph, then a 75-second decision.
-- The free-text chat is replaced by a read-only team feed with preset messages and a "Share my clue" button. The server accepts only preset ids.
-- A banner at the top opens a recap card with the scene's key picture and a short text recap.
-- Roles become CEO, Product Lead, Lead Dev, QA Lead and Customer Lead (internal keys unchanged).
-- The story is rewritten in plain language with word limits and a reading-ease check in the linter. Pictures are composed from a small SVG kit.
-
-Full plan: the Revision 6 section of the Feasibility & MVP Plan.
-
-Revision 7 (on top of Revision 6, also not built) changes the feed, the timing and the number of decisions in the list above:
-
-- Teams sit together, so each decision becomes a cut scene (24 s), a read phase (20 s), a stand-up huddle with phones down (100 s) and a decide phase (30 s), about 174 s in all.
-- The game is 6 decisions (8 scene nodes, the same 7 endings), still about 20 minutes.
-- Clues become a fact and a role-biased worry; each scene gets a case card of three public facts, and options show a gain and a cost.
-- The feed and preset messages are removed. Players tap a quiet suggestion and the CEO decides. Teams form at numbered stations with printed code cards.
-
-Full plan: the Revision 7 section of the Feasibility & MVP Plan.
+When a player's badge is right, their phone says **You're done**. When a team finishes, the board marks it Complete in its slot and every member's phone shows "Floor open, finished #N".
 
 ## Run it
 
 ```bash
 npm install
 npm run build          # builds the client into dist/
-npm start              # http://localhost:3000  (open several tabs to play as a team)
+HOST_KEY=choose-a-key PUBLIC_URL=https://your-host.example npm start
 ```
 
-For quick play-testing with shorter timers: `DECISION_SECONDS=30 INTRO_SECONDS=8 npm start`
+PowerShell: `$env:HOST_KEY='choose-a-key'; npm start`
 
-Development with hot reload: `npm run dev:server` in one terminal, `npm run dev:client` in another, then open http://localhost:5173.
+The server prints three links: players, board and host (with the key). Set `PUBLIC_URL` to the address phones can reach, so the QR code points to the right place. If `HOST_KEY` is not set, a random one is generated and printed.
 
-In the lobby the team leader can fill empty seats with **practice teammates** (bots that chat their hints and suggest options), so one person can play a whole game alone.
+Optional environment variables: `PORT` (3000), `DEMO_SECONDS` (90), `PLAY_MINUTES` (18), `RELAX_AFTER_MINUTES` (10), `KEYS_AFTER_MINUTES` (12), `MIN_TEAM` (12), `MAX_TEAM` (16). The host console can also override the demo length, team size range, play minutes, strict-swap minutes and key timing for each event.
 
-## Put the demo on GitHub Pages
+Development with hot reload: `npm run dev:server` in one terminal, `npm run dev:client` in another, then open http://localhost:5173. To test several players on one computer, open `/?seat=1`, `/?seat=2` and so on in separate tabs.
 
-GitHub Pages only serves static files, so it can host the **in-browser demo** (you vs. four practice teammates), not the multiplayer server. For a live walkthrough that is enough: the demo runs the same game engine and the same story.
+## Browser-only demo (GitHub Pages)
 
-**Option A: no build tools, 2 minutes.** `docs/index.html` is a prebuilt, self-contained copy of the demo.
-
-1. Create a new GitHub repository and push this folder to it:
-   ```bash
-   git init && git add . && git commit -m "Project Bridgeline prototype"
-   git branch -M main
-   git remote add origin https://github.com/<you>/<repo>.git
-   git push -u origin main
-   ```
-2. On GitHub: **Settings > Pages > Build and deployment > Source: Deploy from a branch**, branch `main`, folder `/docs`, then Save.
-3. After a minute the demo is live at `https://<you>.github.io/<repo>/`.
-
-If you change the story or the UI, run `npm run demo:docs` and commit the updated `docs/index.html`.
-
-**Option B: GitHub Actions rebuilds it on every push.** `.github/workflows/pages.yml` runs typecheck, the story linter and the simulator, builds the demo and deploys it. To use it, set **Settings > Pages > Source: GitHub Actions** instead of Option A, then push to `main`. If you use this option, you can delete `docs/`.
-
-Both options use one relative-path-free HTML file, so it works under the `/<repo>/` sub-path without any `base` setting.
-
-The real multiplayer version needs a Node host with WebSocket support (see the project plan; Render's free web service is the candidate). It is not deployable to GitHub Pages.
-
-## Single-file demo
-
-`npm run build:demo` produces `dist-demo/index.html` (and `npm run demo:docs` also copies it to `docs/index.html`), a self-contained page where the same game engine runs in the browser against four practice teammates. No server needed.
+`npm run build:demo` writes `dist-demo/index.html`, a self-contained page. The same game engine runs in the browser with 59 practice colleagues who swap slowly, so one person can try the player screens. Use `#/board` and `#/host` on the same page for the other views. `npm run demo:docs` also copies it to `docs/index.html` for Pages. `.github/workflows/pages.yml` rebuilds and deploys it on every push to `main`.
 
 ## Checks
 
 | Command | What it does |
 | --- | --- |
 | `npm run typecheck` | TypeScript across server, shared engine and client |
-| `npm run lint:story` | Verifies 13 decision nodes, 7 endings, per-band option rules, hints for every role, no dead ends, no unreachable nodes, every route to the true ending is exactly 10 decisions, and no hint repeats the right option's label |
-| `npm run test:feed` | Checks the feed rules: unknown ids and free text are ignored, meeting phrases only work in the lobby, only the holder can publish a clue, once |
-| `npm run sim` | Plays thousands of games through the real engine; checks every ending is reachable, no secret (option types, score) ever appears in a client view, and teams of 1-5 always have all four hints available |
-| `TARGET=http://localhost:3000 TEAMS=40 SECONDS=60 npm run loadtest` | Opens 40 x 5 real WebSocket clients, chats at a steady rate and plays; reports message delay. Point `TARGET` at your deployed URL to measure the real host |
+| `npm run test:engine` | Rule tests: team planning, badge setup, swap rule, stale and expired requests, Master Keys and the Spare shelf, finishing slots, Best Neighbour, absent players, token privacy |
+| `npm run sim` | Plays whole events from 24 to 200 players. Checks team sizes (12 to 16), badge invariants, that no team can finish with teammates alone, that every player ends fixed with and without Master Keys, and that no public view leaks a secret token |
+| `HOST_KEY=... TARGET=http://localhost:3000 PLAYERS=180 npm run loadtest` | Opens 180 real WebSocket players plus a host, runs a full game and reports request latency and message size. Point `TARGET` at your deployed URL to measure the real host |
 
 ## Layout
 
 ```
-shared/story.json   the whole story: scenes, options, hints (with phrasings), endings
-shared/team.ts      pure game engine for one team (roles, hints, timer, chat, scoring, bots)
-shared/types.ts     types and role labels
-server/index.ts     Node + Socket.IO server; also serves dist/
-server/*.ts         story linter, simulator, load test
-client/src          React UI; net.ts switches between Socket.IO and the in-browser demo
+shared/game.ts     the whole event engine: lobby, demo, teams, swaps, Master Keys, Spare shelf, scoring, views
+shared/setup.ts    team sizing and badge setup (pure, seeded, invariant-checked)
+shared/bots.ts     practice players, used by the simulator and the browser demo
+shared/badges.ts   the ten badges and team colours
+shared/types.ts    wire types
+server/index.ts    Node + Socket.IO server; serves dist/
+server/*.ts        engine tests, simulator, load test
+client/src         React UI: PlayerApp, BoardScreen, HostScreen, net.ts (Socket.IO or in-browser demo)
 ```
 
-## How the rules are implemented
+## How the setup works
 
-- Chapter 1 (D1-D3): each pick scores 2 / 1 / 0 (hidden). Total 0-1 gives alternate ending 1, 2-3 a drift node, 4-6 the main track.
-- D4-D5: one doom option (alternate ending 2), one true option, one detour into a drift node that can rejoin the main track.
-- D6-D8: one right option; the 'rash' and 'timid' wrong options end the game with different endings.
-- D9-D10: two right options, one wrong; the right pick at D10 gives the true ending.
-- Every route to the true ending is exactly 10 decisions. Drift nodes replace a main node.
-- A hint is sent only to the socket of the player who holds it. Option types, scores and answers never leave the server.
-- If a player drops, their hints move to connected advisors; if the CEO drops, the longest-connected teammate takes over.
-- Timeout takes the most-suggested option, else a random one.
+- **Teams**: the number of teams is the one whose average size is closest to 14 inside the 12 to 16 range. 170 players make 12 teams of 14 or 15. Sizes differ by at most 1. If the count cannot fit the range, the host sees a warning.
+- **Badges**: needs are spread so every badge is needed by about N/10 people, and each team gets a mix. About 40% of a team can be fixed by a teammate, and the rest hold badges that start on other teams. A team's holds never equal its needs, so no team can finish alone.
+- **Privacy**: players have a public id and a separate secret token kept in their browser. The token never appears in any view. Host actions need the host key.
 
-## Not done yet (by design, see the plan)
+## More documentation
 
-Several phrasings per hint (the schema supports it; the story has one or two), the content generator and review step, a host console, state snapshots across server restarts, a real profanity filter, and the future ask-the-Guide feature.
+- [dev/Walkthrough - Move-In Day.md](dev/Walkthrough%20-%20Move-In%20Day.md): a screenshot tour of the player, board and host screens and how an event runs.
+- [dev/Handover - Move-In Day.md](dev/Handover%20-%20Move-In%20Day.md): rules, architecture, socket events, configuration, test results, design reasons, known limits and hosting notes.
+- dev/archive/: documents for the previous *Project Bridgeline* prototype. Not current.
 
 ## Known limits
 
-- The story is a placeholder premise written by hand; the hints are untested with real players.
-- Game state lives in server memory, so a restart ends running games.
-- The load test numbers from localhost say nothing about a free cloud host. Run it against the deployed URL.
+- Game state lives in server memory, so a restart ends the event. Do not restart the server during play.
+- There is one event per server process.
+- Anyone who joins after teams are created can only watch. The host can start a new game from the lobby.
+- The Pause button from the early design is not built. The host can end the game or let the timer run.
+- The old *Project Bridgeline* story prototype was replaced. Its planning notes and screenshots are kept in `dev/archive/` for history only.
+- Load numbers from localhost say nothing about a free cloud host. Run the load test against the deployed URL.
+- The strict phase leaves some people waiting. In the simulator (instant, perfect players) about 60% are fixed before minute 10 and the rest wait for the relaxed rule. Real players are slower, so expect fewer. If it feels like too much waiting, lower `RELAX_AFTER_MINUTES` or tap **Relax swaps now** in the host console.
+- Master Keys default to minute 12, which is after the relaxed rule starts. Most stuck players are freed by the relaxed rule first, so keys mostly help the last few. Adjust both timings on the host console if you want keys to matter more.
