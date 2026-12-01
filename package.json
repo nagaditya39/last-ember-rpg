@@ -1,0 +1,37 @@
+{
+  "name": "move-in-day",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Move-In Day - a 30 minute, single-room phone game for 160 to 180 people. Swap access badges, help other teams, open your floor.",
+  "scripts": {
+    "start": "tsx server/index.ts",
+    "dev:server": "tsx watch server/index.ts",
+    "dev:client": "vite",
+    "build": "vite build",
+    "build:demo": "vite build --mode demo",
+    "test:engine": "tsx server/test-engine.ts",
+    "sim": "tsx server/sim.ts",
+    "typecheck": "tsc --noEmit",
+    "loadtest": "tsx server/loadtest.ts",
+    "demo:docs": "vite build --mode demo && node -e \"require('fs').copyFileSync('dist-demo/index.html','docs/index.html')\""
+  },
+  "dependencies": {
+    "qrcode": "1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/qrcode": "1.5.5",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vite": "^5.4.0",
+    "vite-plugin-singlefile": "^2.0.0"
+  }
+}
