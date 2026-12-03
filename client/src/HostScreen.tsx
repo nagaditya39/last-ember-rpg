@@ -104,7 +104,7 @@ function Console({ s, now, url }: { s: ReturnType<typeof useNet>; now: number; u
           {!s.online && <span className="pill warn">Reconnecting…</span>}
           {phase === 'play' && <span className="pill clock">{fmtClock(world.playEndsAt - now)} left</span>}
           {phase === 'demo' && <span className="pill demo">Demo {fmtClock(world.demoEndsAt - now)}</span>}
-          <a className="linkbtn" href={IS_DEMO ? '#/board' : '/board'} target={IS_DEMO ? undefined : '_blank'} rel="noreferrer">
+          <a className="linkbtn" href={`${location.pathname}#/board`} target="_blank" rel="noreferrer">
             Open board
           </a>
         </div>
