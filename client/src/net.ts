@@ -23,7 +23,8 @@ export interface Net {
 
 /** Real mode: a Socket.IO connection. It re-introduces itself after any reconnect, so a lost signal keeps the seat. */
 function realNet(init: NetInit): Net {
-  const socket = io({ transports: ['websocket', 'polling'] });
+  const serverUrl = import.meta.env.VITE_SERVER_URL?.trim();
+  const socket = io(serverUrl || undefined, { transports: ['websocket', 'polling'] });
   socket.on('connect', () => {
     if (init.role === 'player') socket.emit('join', { name: init.name, token: init.token });
     else if (init.role === 'board') socket.emit('board');

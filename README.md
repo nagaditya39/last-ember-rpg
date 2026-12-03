@@ -53,9 +53,11 @@ Optional environment variables: `PORT` (3000), `DEMO_SECONDS` (90), `PLAY_MINUTE
 
 Development with hot reload: `npm run dev:server` in one terminal, `npm run dev:client` in another, then open http://localhost:5173. To test several players on one computer, open `/?seat=1`, `/?seat=2` and so on in separate tabs.
 
-## Browser-only demo (GitHub Pages)
+## GitHub Pages and browser demo
 
-`npm run build:demo` writes `dist-demo/index.html`, a self-contained page. The same game engine runs in the browser with 59 practice colleagues who swap slowly, so one person can try the player screens. Use `#/board` and `#/host` on the same page for the other views. `npm run demo:docs` also copies it to `docs/index.html` for Pages. `.github/workflows/pages.yml` rebuilds and deploys it on every push to `main`.
+`.github/workflows/pages.yml` builds and deploys the real multiplayer client to GitHub Pages on every push to `main`. Configure the Actions repository variables `VITE_SERVER_URL` (the HTTPS URL of the Socket.IO server) and `VITE_PUBLIC_URL` (the Pages site root) before deploying; the workflow fails clearly if either is missing. The Pages client needs a separately running Node server; Pages alone only hosts static files. Open the board with `#/board` and the host with `?key=...#/host`.
+
+The browser-only practice demo remains available locally: `npm run build:demo` writes `dist-demo/index.html`, a self-contained page with 59 practice colleagues. Use `#/board` and `#/host` on that page. `npm run demo:docs` copies it to `docs/index.html`.
 
 ## Checks
 

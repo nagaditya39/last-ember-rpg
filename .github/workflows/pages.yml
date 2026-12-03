@@ -1,4 +1,4 @@
-name: Deploy demo to GitHub Pages
+name: Deploy app to GitHub Pages
 
 on:
   push:
@@ -27,10 +27,20 @@ jobs:
       - run: npm run typecheck
       - run: npm run test:engine
       - run: npm run sim
-      - run: npm run build:demo
+      - name: Validate Pages configuration
+        env:
+          VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
+          VITE_PUBLIC_URL: ${{ vars.VITE_PUBLIC_URL }}
+        run: |
+          test -n "$VITE_SERVER_URL" || { echo "::error::Set the VITE_SERVER_URL Actions variable to the Cloud Run URL."; exit 1; }
+          test -n "$VITE_PUBLIC_URL" || { echo "::error::Set the VITE_PUBLIC_URL Actions variable to the Pages site root."; exit 1; }
+      - run: npm run build -- --base=/last-ember-rpg/
+        env:
+          VITE_SERVER_URL: ${{ vars.VITE_SERVER_URL }}
+          VITE_PUBLIC_URL: ${{ vars.VITE_PUBLIC_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist-demo
+          path: dist
 
   deploy:
     needs: build

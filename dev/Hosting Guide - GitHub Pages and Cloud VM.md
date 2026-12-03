@@ -13,16 +13,18 @@ This guide describes a $0-trial deployment for one event lasting up to 12 hours.
 
 This removes the laptop as the game server. It does not remove the need for reliable venue Wi-Fi or internet access: 150 devices on one phone hotspot can still overload that network.
 
-Do not run multiple backend instances. The game state is in memory, and instances do not share it. A VM restart ends the current event.
+Do not run multiple backend instances. The game state is in memory, and instances do not share it. A backend process restart ends the current event.
 
-## How the repository works today
+## Implementation status
 
-- The Pages workflow currently deploys `dist-demo`, a browser-only demo, not the real multiplayer client: [`.github/workflows/pages.yml`](../.github/workflows/pages.yml).
-- The real client calls `io()` without a URL, so it connects to the same origin as the page: [`client/src/net.ts`](../client/src/net.ts).
-- The Node server serves both the built frontend and Socket.IO from one origin: [`server/index.ts`](../server/index.ts).
-- The server does not currently configure cross-origin access for a Pages-hosted client.
-- The app supports hash routes. These work on Pages without server-side route fallback: `#/board` and `#/host`.
-- The board's QR URL currently checks `/api/status` on the page's origin before falling back to the current page URL: [`client/src/QR.tsx`](../client/src/QR.tsx). For a split deployment, make the Pages URL explicit in the frontend build.
+The split-hosting code changes are implemented in this repository:
+
+- The Pages workflow builds the real app and uses `/last-ember-rpg/` as its base path: [`.github/workflows/pages.yml`](../.github/workflows/pages.yml).
+- The browser can connect to a separately configured Socket.IO backend with `VITE_SERVER_URL`; if unset, it retains same-origin behavior for local development: [`client/src/net.ts`](../client/src/net.ts).
+- The Socket.IO server allows configured browser origins using `CLIENT_ORIGIN`. Its default is `http://localhost:5173` for local development: [`server/index.ts`](../server/index.ts).
+- The board QR code prefers `VITE_PUBLIC_URL`, so Pages does not incorrectly fetch `/api/status` from its own static origin: [`client/src/QR.tsx`](../client/src/QR.tsx).
+- `tsx` is a production dependency; [`Dockerfile`](../Dockerfile) packages the Node backend without the frontend, and [`.dockerignore`](../.dockerignore) keeps build inputs small.
+- The app supports Pages hash routes: `#/board` and `#/host`.
 
 ## Recommended option: Google Cloud Run
 
@@ -41,30 +43,48 @@ The Cloud Run free tier is usage-based, not an unconditional free server. With i
 
 ### Cloud Run setup outline
 
-1. Complete the application and Pages changes in **Required application and workflow changes** below. In particular, make sure the client has a configurable `VITE_SERVER_URL`, and the server allows the exact Pages origin.
-2. Move `tsx` from `devDependencies` to `dependencies` so the production server can run it. Update `package-lock.json`. The buildpack installs production dependencies by default.
-3. Add a backend-only `Dockerfile` and `.dockerignore` (outlined below). The container does not need to build the frontend; Pages serves that separately.
-4. Use the [Google Cloud Free Trial](https://cloud.google.com/free), select a region near the venue, and deploy the repository as a public Cloud Run service. Cloud Run's [WebSocket guidance](https://cloud.google.com/run/docs/triggering/websockets) covers the request timeout and reconnect behavior.
-5. Configure the service with manual scaling set to 1, concurrency of at least 200, a 3,600-second request timeout, and an initial allocation such as 1 vCPU and 1 GiB memory. Use the Cloud Run-provided HTTPS URL; no custom domain or Caddy setup is required.
-6. Set `HOST_KEY` as a server-side secret. Set `CLIENT_ORIGIN` to the Pages origin and `PUBLIC_URL` to the Pages root. Do not put the host key in GitHub or the frontend build. Cloud Run sets `PORT` for the container.
-7. Deploy once to obtain the Cloud Run URL. Set the GitHub Actions variable `VITE_SERVER_URL` to that URL and build/deploy Pages. Do not deploy a new backend revision during the live game.
-8. Test the service with the 150-player load test below. Confirm all clients join the same game and that a reconnect works. Check billing and outbound network usage before the event.
+1. Use the already implemented app and workflow in **Code changes now in the repository**. From the repository root, confirm `Dockerfile` is present and `npm run typecheck` passes.
+2. Create a Google Cloud project, enable billing for the trial account, install the Google Cloud CLI, then authenticate and select your project:
 
-Example deploy command after adding the Dockerfile (replace the region):
+   ```powershell
+   gcloud auth login
+   gcloud config set project YOUR_PROJECT_ID
+   ```
 
-```sh
-gcloud run deploy move-in-day \
-  --source . \
-  --region REGION \
-  --allow-unauthenticated \
-  --concurrency 200 \
-  --timeout 3600 \
-  --cpu 1 \
-  --memory 1Gi \
-  --scaling 1
-```
+3. In Google Cloud **Secret Manager**, create a secret named `move-in-day-host-key` with a long random alphanumeric value. For example, generate 64 hexadecimal characters in PowerShell with:
 
-Set `HOST_KEY`, `CLIENT_ORIGIN` and `PUBLIC_URL` through the Cloud Run console or Secret Manager. `--allow-unauthenticated` is needed so participants can connect; host actions still require the server-side host key.
+   ```powershell
+   [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+   ```
+
+   Copy the result directly into Secret Manager. Do not put it in the repository or GitHub Actions. Grant the Cloud Run service identity permission to access this secret (`Secret Manager Secret Accessor`) if prompted.
+4. Deploy the backend from the repository root. Replace `REGION` with a region near the venue:
+
+   ```powershell
+   gcloud run deploy move-in-day `
+     --source . `
+     --region REGION `
+     --allow-unauthenticated `
+     --concurrency 200 `
+     --timeout 3600 `
+     --cpu 1 `
+     --memory 1Gi `
+     --scaling 1 `
+     --set-env-vars "CLIENT_ORIGIN=https://nagaditya39.github.io,PUBLIC_URL=https://nagaditya39.github.io/last-ember-rpg" `
+     --set-secrets "HOST_KEY=move-in-day-host-key:latest"
+   ```
+
+   The command builds from the checked-in [`Dockerfile`](../Dockerfile). `--allow-unauthenticated` is required for players; host controls still require `HOST_KEY`. If secret access is denied, grant the Cloud Run runtime service account access to the named secret and redeploy.
+5. Copy the HTTPS service URL printed by the deploy command. Check `https://YOUR_CLOUD_RUN_URL/api/status`. It should return JSON including the Pages `publicUrl`.
+6. In repository **Settings > Secrets and variables > Actions > Variables**, set:
+   - `VITE_SERVER_URL` = the Cloud Run URL, e.g. `https://move-in-day-xxxxx-uc.a.run.app`, with no trailing slash.
+   - `VITE_PUBLIC_URL` = `https://nagaditya39.github.io/last-ember-rpg`, with no trailing slash.
+
+   The Pages workflow fails clearly until both values exist. Then run it from **Actions > Deploy app to GitHub Pages > Run workflow**, or push a commit to `main`.
+7. Check Cloud Run is manually scaled to exactly one instance, concurrency is at least 200, timeout is 3,600 seconds, and all traffic goes to one revision. Do not deploy another revision or change scaling during the event.
+8. Test the deployed service with the load test below. Confirm all clients join the same game, verify the Pages player/board/host flows on a phone, force a reconnect, and check billing/egress. The load test mutates game state; scale the service to zero and back to one (or redeploy) afterward to reset it before a real event.
+
+Use the Cloud Run-provided HTTPS URL; no custom domain, DNS or Caddy setup is required. Cloud Run's [WebSocket guidance](https://cloud.google.com/run/docs/triggering/websockets) covers request timeouts and reconnect behavior.
 
 Cloud Run's request-based free allowance is not the relevant calculation for long-lived WebSockets: Google says an instance with an open WebSocket is billed using instance-based billing. See [Cloud Run pricing](https://cloud.google.com/run/pricing). Because this still requires a billing account and usage beyond free quotas can be charged, do not upgrade a trial account if you cannot accept charges.
 
@@ -74,9 +94,7 @@ Cloudflare Workers' 100,000-request daily limit does not mean the existing Node 
 
 Durable Objects support WebSockets, but their hibernation feature clears ordinary in-memory state while clients remain connected. The game state would need to be persisted and restored, or the object would need to remain active. That is a larger architectural change than the Cloud Run deployment. See Cloudflare's [WebSocket guide](https://developers.cloudflare.com/durable-objects/best-practices/websockets/) and [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/).
 
-## Required application and workflow changes
-
-Make these changes before deploying the live client:
+## Code changes now in the repository
 
 | File | Change |
 | --- | --- |
@@ -85,11 +103,11 @@ Make these changes before deploying the live client:
 | [`server/index.ts`](../server/index.ts) | Configure Socket.IO CORS for the exact `CLIENT_ORIGIN` (the Pages origin, without a path). Keep local development working when it is unset. Set `PUBLIC_URL` to the Pages root for status/QR information and print hash-route links for the board and host. Keep `HOST_KEY` server-side. |
 | [`client/src/QR.tsx`](../client/src/QR.tsx) | Prefer `VITE_PUBLIC_URL` for the player QR URL. The current relative `/api/status` request goes to GitHub Pages in a split deployment, not to the game server. Keep the current URL fallback for local development. |
 | [`vite.config.ts`](../vite.config.ts) | Build the real client with the Pages base path `/last-ember-rpg/`; use `/` for a custom domain at the site root. The app already recognizes `#/board` and `#/host`, so no path-rewrite server is needed. |
-| [`package.json`](../package.json) and `package-lock.json` | Move `tsx` to production dependencies because the server's start command uses it at runtime. |
-| `Dockerfile`, `.dockerignore` | Add a small backend-only container so Cloud Run runs the Node server without needing to build or serve the frontend. |
-| [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) | Keep typecheck and engine checks, build the real frontend with the GitHub Actions variables, and upload `dist` instead of `dist-demo`. Optionally publish the browser demo under `/demo/`. |
+| [`package.json`](../package.json) and `package-lock.json` | `tsx` is a production dependency because the server's start command uses it at runtime. |
+| [`Dockerfile`](../Dockerfile), [`.dockerignore`](../.dockerignore) | Backend-only Cloud Run image; Pages serves the frontend separately. |
+| [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) | Keeps typecheck and engine checks, requires both GitHub Actions variables, builds the real frontend and uploads `dist` instead of `dist-demo`. |
 
-Suggested backend-only container:
+The checked-in backend-only container is:
 
 ```dockerfile
 FROM node:22-slim
@@ -98,10 +116,11 @@ COPY package*.json ./
 RUN npm ci --omit=dev
 COPY shared ./shared
 COPY server ./server
+USER node
 CMD ["npm", "start"]
 ```
 
-Suggested `.dockerignore` entries:
+The `.dockerignore` excludes:
 
 ```text
 .git
@@ -111,7 +130,7 @@ dist-demo
 docs
 ```
 
-This image relies on moving `tsx` to `dependencies`. It intentionally omits the client; the Node server's `/api/status` and Socket.IO endpoints work without a built `dist/`.
+The image intentionally omits the client; the Node server's `/api/status` and Socket.IO endpoints work without a built `dist/`.
 
 In the Pages workflow, set the build environment and publish the real client:
 
@@ -182,7 +201,7 @@ The AWS Free account plan currently provides $100 in credits initially, with up 
    npm run build
    ```
 
-   Do not use `npm ci --omit=dev`: `npm start` runs through `tsx`, which is currently in `devDependencies`.
+   `tsx` is now in production dependencies, so `npm ci --omit=dev` can install the server runtime dependencies if you choose to run directly on a VM instead of using the Dockerfile.
 4. Create a root-only environment file for the server with `PORT`, `HOST_KEY`, `CLIENT_ORIGIN` and `PUBLIC_URL`. Set `PUBLIC_URL` to the Pages root, without a trailing slash. Keep the file out of Git and restrict its permissions. Set `HOST_KEY` to a long random value.
 5. Configure Caddy to proxy the DNS hostname to `127.0.0.1:3000`, for example:
 
@@ -199,11 +218,10 @@ The AWS Free account plan currently provides $100 in credits initially, with up 
 
 ## Configure GitHub Pages
 
-1. In the repository's **Settings > Secrets and variables > Actions > Variables**, add `VITE_SERVER_URL` and `VITE_PUBLIC_URL`. These are public values used in the client build, not credentials.
-2. Update the Pages workflow to build the real frontend with those variables set and Vite's base path set to `/last-ember-rpg/`. Upload the resulting `dist` directory as the Pages artifact.
-3. Ensure the workflow deploys via GitHub Pages and that Pages is enabled for the repository.
-4. Push to `main` and wait for the Pages deployment to finish.
-5. Test the player URL, board hash route, host hash route and the QR code. Confirm the browser connects to the HTTPS backend and does not report a CORS, mixed-content or certificate error.
+1. In the repository's **Settings > Secrets and variables > Actions > Variables**, add `VITE_SERVER_URL` and `VITE_PUBLIC_URL`. These are public values used in the client build, not credentials. The workflow intentionally fails before deploying if either is missing.
+2. Confirm Pages is enabled for the repository and uses **GitHub Actions** as its publishing source.
+3. After the Cloud Run service is deployed and its URL is set as `VITE_SERVER_URL`, push to `main` or run the Pages workflow manually; it builds the real frontend with the variables and publishes `dist`.
+4. Test the player URL, board hash route, host hash route and QR code. Confirm the browser connects to the HTTPS backend and does not report a CORS, mixed-content or certificate error.
 
 The project server's `PUBLIC_URL` is currently used for printed links and `/api/status`. In this architecture, those links must point to the Pages frontend, not the VM hostname. Keep that separate from `VITE_SERVER_URL`, which points to the VM.
 
