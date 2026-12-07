@@ -22,10 +22,6 @@ const dist = path.join(here, '../dist');
 const PORT = Number(process.env.PORT ?? 3000);
 const HOST_KEY = process.env.HOST_KEY ?? crypto.randomBytes(4).toString('hex');
 const PUBLIC_URL = (process.env.PUBLIC_URL ?? '').replace(/\/+$/, '');
-const CLIENT_ORIGINS = (process.env.CLIENT_ORIGIN ?? 'http://localhost:5173')
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
 
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -79,16 +75,7 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(file).pipe(res);
 });
 
-io = new Server(server, {
-  cors: { origin: CLIENT_ORIGINS },
-  allowRequest: (req, callback) => {
-    const origin = req.headers.origin;
-    callback(null, !origin || CLIENT_ORIGINS.includes(origin));
-  },
-  pingInterval: 25000,
-  pingTimeout: 30000,
-  maxHttpBufferSize: 1e5,
-});
+io = new Server(server, { pingInterval: 25000, pingTimeout: 30000, maxHttpBufferSize: 1e5 });
 
 const PLAYER_EVENTS = new Set(['post', 'unpost', 'start', 'enter', 'respond', 'cancel', 'claim', 'key', 'leave']);
 
@@ -160,6 +147,6 @@ server.listen(PORT, () => {
   const base = PUBLIC_URL || `http://localhost:${PORT}`;
   console.log(`Move-In Day is running on port ${PORT}`);
   console.log(`  Players: ${base}/`);
-  console.log(`  Board:   ${base}/#/board`);
-  console.log(`  Host:    ${base}/?key=${HOST_KEY}#/host`);
+  console.log(`  Board:   ${base}/board`);
+  console.log(`  Host:    ${base}/host?key=${HOST_KEY}`);
 });
