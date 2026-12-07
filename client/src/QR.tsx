@@ -6,7 +6,7 @@ export function QR({ url, size = 320 }: { url: string; size?: number }) {
   const [src, setSrc] = useState('');
   useEffect(() => {
     let live = true;
-    QRCode.toDataURL(url, { margin: 1, width: size * 2, errorCorrectionLevel: 'M', color: { dark: '#1b1209', light: '#ffffff' } })
+    QRCode.toDataURL(url, { margin: 1, width: size * 2, errorCorrectionLevel: 'M', color: { dark: '#1a0b2e', light: '#ffffff' } })
       .then((d) => live && setSrc(d))
       .catch(() => live && setSrc(''));
     return () => {
