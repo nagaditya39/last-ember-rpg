@@ -22,6 +22,8 @@ const dist = path.join(here, '../dist');
 const PORT = Number(process.env.PORT ?? 3000);
 const HOST_KEY = process.env.HOST_KEY ?? crypto.randomBytes(4).toString('hex');
 const PUBLIC_URL = (process.env.PUBLIC_URL ?? '').replace(/\/+$/, '');
+// Origin (scheme + host, no path) of the static client when it is hosted elsewhere, e.g. https://user.github.io
+const CLIENT_ORIGIN = (process.env.CLIENT_ORIGIN ?? '').trim().replace(/\/+$/, '');
 
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -59,6 +61,7 @@ const server = http.createServer((req, res) => {
   if (url.pathname === '/api/status') {
     res.setHeader('content-type', 'application/json');
     res.setHeader('cache-control', 'no-store');
+    if (CLIENT_ORIGIN) res.setHeader('access-control-allow-origin', CLIENT_ORIGIN);
     res.end(JSON.stringify({ ok: true, publicUrl: PUBLIC_URL, ...game.stats() }));
     return;
   }
@@ -75,7 +78,13 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(file).pipe(res);
 });
 
-io = new Server(server, { pingInterval: 25000, pingTimeout: 30000, maxHttpBufferSize: 1e5 });
+io = new Server(server, {
+  pingInterval: 25000,
+  pingTimeout: 30000,
+  maxHttpBufferSize: 1e5,
+  // Only the configured client origin may connect cross-origin. Unset = same origin only (local dev / npm start).
+  ...(CLIENT_ORIGIN ? { cors: { origin: CLIENT_ORIGIN } } : {}),
+});
 
 const PLAYER_EVENTS = new Set(['post', 'unpost', 'start', 'enter', 'respond', 'cancel', 'claim', 'key', 'leave']);
 
@@ -147,6 +156,12 @@ server.listen(PORT, () => {
   const base = PUBLIC_URL || `http://localhost:${PORT}`;
   console.log(`Move-In Day is running on port ${PORT}`);
   console.log(`  Players: ${base}/`);
-  console.log(`  Board:   ${base}/board`);
-  console.log(`  Host:    ${base}/host?key=${HOST_KEY}`);
+  if (CLIENT_ORIGIN) {
+    // Static host cannot serve /board or /host, so use the hash routes.
+    console.log(`  Board:   ${base}/#/board`);
+    console.log(`  Host:    ${base}/?key=${HOST_KEY}#/host`);
+  } else {
+    console.log(`  Board:   ${base}/board`);
+    console.log(`  Host:    ${base}/host?key=${HOST_KEY}`);
+  }
 });

@@ -23,7 +23,11 @@ export interface Net {
 
 /** Real mode: a Socket.IO connection. It re-introduces itself after any reconnect, so a lost signal keeps the seat. */
 function realNet(init: NetInit): Net {
-  const socket = io({ transports: ['websocket', 'polling'] });
+  // Split deployment (static client on GitHub Pages, game server elsewhere): connect to VITE_SERVER_URL.
+  // Unset keeps the same-origin behaviour used by `npm start` and the Vite dev proxy.
+  const serverUrl = (import.meta.env.VITE_SERVER_URL ?? '').trim().replace(/\/+$/, '');
+  const opts = { transports: ['websocket', 'polling'] };
+  const socket = serverUrl ? io(serverUrl, opts) : io(opts);
   socket.on('connect', () => {
     if (init.role === 'player') socket.emit('join', { name: init.name, token: init.token });
     else if (init.role === 'board') socket.emit('board');
